@@ -184,13 +184,52 @@
         }
 
         .slide-element {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.4s ease-in-out; 
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0; visibility: hidden; pointer-events: none; z-index: 0;
+            transition: opacity 0.4s ease-in-out; 
             display: flex; flex-direction: column; background: #000;
         }
-        .slide-element.active { opacity: 1; z-index: 2; position: relative; width: 100%; height: 100%; }
+        .slide-element.active {
+            opacity: 1; visibility: visible; pointer-events: auto;
+            z-index: 2; position: relative; width: 100%; height: 100%;
+        }
         
         .slide-media-layer {
             width: 100%; height: 100%; object-fit: cover; pointer-events: auto; display: block; flex-grow: 1;
+        }
+
+        /* Tap to Unlock Sound Pill inside Video Slides */
+        .slide-sound-pill {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 15;
+            background: rgba(5, 5, 5, 0.86);
+            color: var(--gold);
+            border: 1.5px solid var(--gold);
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
+            transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+        }
+        .slide-sound-pill:hover {
+            background: var(--gold);
+            color: #000000;
+            transform: scale(1.04);
+        }
+        .slide-sound-pill.unmuted {
+            background: var(--gold);
+            color: #000000;
+            border-color: #ffffff;
         }
 
         /* TEXT-ONLY SLIDE FULL-BOX STYLING */
@@ -274,7 +313,7 @@
         </div>
     </div>
     
-    <a href=" founder.html  " title="View Secure Infrastructure Status" style="text-decoration: none;">
+    <a href="founder.html" title="View Secure Infrastructure Status" style="text-decoration: none;">
         <div class="status-circle">
              <img id="adminLogo" src="logopay.jpg.jpg" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'">
         </div>
@@ -642,6 +681,130 @@
     }
 
     // =====================================================================
+    // SINGLE-VIDEO EXCLUSIVITY & NATIVE AUDIO CONTROL
+    // =====================================================================
+    function updateSoundPillUI(slideNode, isUnmuted) {
+        const pill = slideNode?.querySelector('.slide-sound-pill');
+        if (!pill) return;
+        pill.classList.toggle('unmuted', isUnmuted);
+        pill.innerHTML = isUnmuted
+            ? '<i class="fas fa-volume-up"></i> Sound Unlocked (Mute)'
+            : '<i class="fas fa-volume-mute"></i> Tap to unlock sound';
+    }
+
+    function enforceSingleVideo(activeVideo) {
+        document.querySelectorAll('video').forEach((v) => {
+            if (v !== activeVideo) {
+                v.muted = true;
+                v.defaultMuted = true;
+                v.pause();
+                const ownerSlide = v.closest('.slide-element');
+                if (ownerSlide) updateSoundPillUI(ownerSlide, false);
+            }
+        });
+    }
+
+    function toggleSlideSound(pointer, event) {
+        if (event) event.stopPropagation();
+        const slideNode = document.getElementById(`slide_node_index_${pointer}`);
+        if (!slideNode || !slideNode.classList.contains('active')) return;
+
+        const video = slideNode.querySelector('video');
+        if (!video) return;
+
+        if (video.muted) {
+            enforceSingleVideo(video);
+            video.muted = false;
+            video.defaultMuted = false;
+            video.volume = 1;
+            video.play().then(() => {
+                updateSoundPillUI(slideNode, true);
+            }).catch(() => {
+                video.muted = true;
+                updateSoundPillUI(slideNode, false);
+            });
+        } else {
+            video.muted = true;
+            video.defaultMuted = true;
+            updateSoundPillUI(slideNode, false);
+        }
+    }
+
+    function syncActiveSlidePlayback(index) {
+        applicationSlides.forEach((_, idx) => {
+            const node = document.getElementById(`slide_node_index_${idx}`);
+            const video = node?.querySelector('video');
+            if (!video) return;
+
+            if (idx === index) {
+                enforceSingleVideo(video);
+                video.muted = true;
+                video.defaultMuted = true;
+                video.volume = 1;
+                updateSoundPillUI(node, false);
+                video.play().catch(() => {});
+            } else {
+                video.muted = true;
+                video.defaultMuted = true;
+                video.pause();
+                updateSoundPillUI(node, false);
+            }
+        });
+    }
+
+    // Global capture guard: never allow two videos to play or unmute simultaneously anywhere on the page
+    document.addEventListener('play', (e) => {
+        const target = e.target;
+        if (!target || target.tagName !== 'VIDEO') return;
+
+        const parentSlide = target.closest('.slide-element');
+        if (parentSlide && !parentSlide.classList.contains('active')) {
+            target.muted = true;
+            target.pause();
+            return;
+        }
+        enforceSingleVideo(target);
+    }, true);
+
+    document.addEventListener('volumechange', (e) => {
+        const target = e.target;
+        if (!target || target.tagName !== 'VIDEO') return;
+
+        const parentSlide = target.closest('.slide-element');
+        if (!target.muted) {
+            if (parentSlide && !parentSlide.classList.contains('active')) {
+                target.muted = true;
+                target.pause();
+                updateSoundPillUI(parentSlide, false);
+                return;
+            }
+            enforceSingleVideo(target);
+            if (parentSlide) updateSoundPillUI(parentSlide, true);
+        } else if (parentSlide) {
+            updateSoundPillUI(parentSlide, false);
+        }
+    }, true);
+
+    // Pause & mute slideshow video automatically if scrolled off-screen or tab is hidden
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) enforceSingleVideo(null);
+    });
+
+    if ('IntersectionObserver' in window) {
+        const viewportEl = document.getElementById('mediaSlideshowEngine');
+        if (viewportEl) {
+            const slideshowObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) {
+                        enforceSingleVideo(null);
+                    }
+                });
+            }, { threshold: 0.25 });
+            slideshowObserver.observe(viewportEl);
+        }
+    }
+
+    // =====================================================================
     // MANUAL SLIDESHOW LOGIC (COMPARTMENTALIZED)
     // =====================================================================
     async function deployMediaSlideshowEngine() {
@@ -660,6 +823,7 @@
                 applicationSlides = slidesArray;
                 compileSlideshowMarkup();
                 updateDynamicOuterBlocks(0); // Load the first slide's text/button data
+                syncActiveSlidePlayback(0);
             } else {
                 document.getElementById('slideshowStatusText').innerText = "No Announcements Right Now.";
             }
@@ -680,8 +844,8 @@
         if (applicationSlides.length > 1) {
             navHtml = `
             <div class="slide-nav">
-                <button onclick="prevSlide()"><i class="fas fa-chevron-left"></i></button>
-                <button onclick="nextSlide()"><i class="fas fa-chevron-right"></i></button>
+                <button type="button" onclick="prevSlide()"><i class="fas fa-chevron-left"></i></button>
+                <button type="button" onclick="nextSlide()"><i class="fas fa-chevron-right"></i></button>
             </div>`;
         }
 
@@ -695,7 +859,6 @@
             const isVideo = rawUrl.match(/\.(mp4|webm|ogg)$/i) || slide.type === 'video';
 
             if (slide.type === 'text' || (!rawUrl && !isVideo)) {
-                // If it's pure text, we render the glowing background AND the text inside the media layer.
                 const caption = slide.caption || slide.description || slide.text || '';
                 mediaHtml = `
                     <div class="bg-text-slide"></div>
@@ -708,7 +871,11 @@
                     ${mediaHtml}
                 </div>`;
             } else if (isVideo) {
-                mediaHtml = `<video src="${rawUrl}" class="slide-media-layer" controls playsinline preload="metadata"></video>`;
+                mediaHtml = `
+                    <button type="button" class="slide-sound-pill" onclick="toggleSlideSound(${pointer}, event)">
+                        <i class="fas fa-volume-mute"></i> Tap to unlock sound
+                    </button>
+                    <video src="${rawUrl}" class="slide-media-layer" controls muted playsinline loop preload="${pointer === 0 ? 'auto' : 'none'}"></video>`;
                 frameBuffer += `
                 <div class="slide-element ${viewportStateClass}" id="slide_node_index_${pointer}">
                     ${mediaHtml}
@@ -741,7 +908,6 @@
         // 1. Update Top Text Block
         const headerBlock = document.getElementById('dynamicTextHeader');
         
-        // Hide the top header ONLY if it's a "Text-Only" slide (since the text is inside the big box now)
         if (!isTextOnly && (title || caption)) {
             headerBlock.style.display = 'block';
             document.getElementById('dynamicTitleText').innerText = title;
@@ -755,7 +921,7 @@
         const actionBtn = document.getElementById('dynamicActionBtn');
         const dotsContainer = document.getElementById('slideDotsContainer');
         
-        actionBlock.style.display = 'block'; // Always display the footer because it holds the dots
+        actionBlock.style.display = 'block';
         
         if (actionLabel) {
             actionBtn.style.display = 'inline-block';
@@ -780,38 +946,32 @@
 
     function prevSlide() {
         if(applicationSlides.length <= 1) return;
-        const oldVideo = document.getElementById(`slide_node_index_${activeSlidePointer}`).querySelector('video');
-        if (oldVideo) oldVideo.pause();
-
         document.getElementById(`slide_node_index_${activeSlidePointer}`).classList.remove('active');
         activeSlidePointer = (activeSlidePointer - 1 + applicationSlides.length) % applicationSlides.length;
         document.getElementById(`slide_node_index_${activeSlidePointer}`).classList.add('active');
         
         updateDynamicOuterBlocks(activeSlidePointer);
+        syncActiveSlidePlayback(activeSlidePointer);
     }
 
     function nextSlide() {
         if(applicationSlides.length <= 1) return;
-        const oldVideo = document.getElementById(`slide_node_index_${activeSlidePointer}`).querySelector('video');
-        if (oldVideo) oldVideo.pause();
-
         document.getElementById(`slide_node_index_${activeSlidePointer}`).classList.remove('active');
         activeSlidePointer = (activeSlidePointer + 1) % applicationSlides.length;
         document.getElementById(`slide_node_index_${activeSlidePointer}`).classList.add('active');
         
         updateDynamicOuterBlocks(activeSlidePointer);
+        syncActiveSlidePlayback(activeSlidePointer);
     }
 
     function goToSlide(index) {
         if(index === activeSlidePointer) return;
-        const oldVideo = document.getElementById(`slide_node_index_${activeSlidePointer}`).querySelector('video');
-        if (oldVideo) oldVideo.pause();
-
         document.getElementById(`slide_node_index_${activeSlidePointer}`).classList.remove('active');
         activeSlidePointer = index;
         document.getElementById(`slide_node_index_${activeSlidePointer}`).classList.add('active');
         
         updateDynamicOuterBlocks(activeSlidePointer);
+        syncActiveSlidePlayback(activeSlidePointer);
     }
 
     function initializeSocketConnection() {
