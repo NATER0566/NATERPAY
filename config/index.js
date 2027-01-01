@@ -1,3 +1,4 @@
+'use strict';
 
 require('dotenv').config();
 const Joi = require('joi');
@@ -66,6 +67,16 @@ const envVarsSchema = Joi.object({
     RESEND_API_KEY: Joi.string().optional(),
     FROM_EMAIL: Joi.string().email().optional(),
 
+    // PocketFi dedicated virtual accounts (validated at request time)
+    POCKETFI_API_TOKEN: optionalSecret,
+    POCKETFI_SECRET_KEY: optionalSecret,
+    POCKETFI_BUSINESS_ID: optionalSecret,
+    POCKETFI_BASE_URL: Joi.string()
+        .trim()
+        .uri({ scheme: ['https'] })
+        .allow('')
+        .default('https://api.pocketfi.ng/api/v1'),
+
     // NIN verification provider. Credentials are checked when KYC is requested.
     NIN_PROVIDER: Joi.string().valid('dojah', 'prembly').default('dojah'),
     DOJAH_API_KEY: optionalSecret,
@@ -130,6 +141,9 @@ if (error) {
 // ============================================================================
 // EXPORTED CONFIGURATION
 // ============================================================================
+const rawPocketfiBaseUrl = (envVars.POCKETFI_BASE_URL || '').trim();
+const pocketfiBaseUrl = (rawPocketfiBaseUrl || 'https://api.pocketfi.ng/api/v1').replace(/\/+$/, '');
+
 const config = {
     env: envVars.NODE_ENV,
     port: envVars.PORT,
@@ -146,7 +160,14 @@ const config = {
         refreshExpiresIn: envVars.JWT_REFRESH_EXPIRES_IN
     },
 
-    payment: {},
+    payment: {
+        pocketfi: {
+            apiToken: (envVars.POCKETFI_API_TOKEN || '').trim(),
+            secretKey: (envVars.POCKETFI_SECRET_KEY || '').trim(),
+            businessId: (envVars.POCKETFI_BUSINESS_ID || '').trim(),
+            baseUrl: pocketfiBaseUrl
+        }
+    },
 
     kyc: {
         nin: {
