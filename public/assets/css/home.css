@@ -7,7 +7,7 @@
 .np-hero {
     background: linear-gradient(155deg, var(--np-navy-deep) 0%, var(--np-navy) 62%, #0B3A7F 100%);
     color: var(--np-bg);
-    padding-block: clamp(3rem, 6.5vw, 5.75rem);
+    padding-block: clamp(2.25rem, 4.5vw, 4rem);
     position: relative;
     overflow: hidden;
 }
