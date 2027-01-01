@@ -3,24 +3,1162 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fund Wallet | NATER-PAY</title>
+  <title>Fund Wallet | NATERPAY</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
-    :root{color-scheme:dark;--gold:#d6ad55;--surface:#111a28;--text:#fff;--muted:#a7b0bf}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#080d16;color:var(--text);font:16px Arial,sans-serif}
-    main{width:min(560px,100%);padding:32px;background:var(--surface);border:1px solid #ffffff20;border-radius:20px}
-    h1{margin-top:0}
-    p{color:var(--muted);line-height:1.6}
-    .notice{padding:16px;border-left:3px solid var(--gold);background:#d6ad5514;border-radius:4px}
-    a{display:inline-block;margin-top:12px;color:var(--gold)}
+    :root {
+      color-scheme: dark;
+      --bg: #080d16;
+      --bg-elevated: #0d1522;
+      --surface: #111a28;
+      --surface-soft: #162234;
+      --border: rgba(255, 255, 255, 0.10);
+      --border-gold: rgba(214, 173, 85, 0.38);
+      --gold: #d6ad55;
+      --gold-bright: #e9c777;
+      --gold-soft: rgba(214, 173, 85, 0.12);
+      --text: #ffffff;
+      --muted: #a7b0bf;
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(214, 173, 85, 0.12), transparent 36%),
+        radial-gradient(circle at 92% 10%, rgba(28, 53, 94, 0.30), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    a { color: inherit; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8, 13, 22, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-gold);
+    }
+
+    .topbar-inner {
+      width: min(1040px, 100%);
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold-bright), #a97f27);
+      color: #080d16;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-name span { color: var(--gold); }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-gold);
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .nav-btn:hover { background: rgba(214, 173, 85, 0.22); transform: translateY(-1px); }
+
+    .page {
+      width: min(1040px, 100%);
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    .hero {
+      margin-bottom: 24px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 4vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 660px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 860px) {
+      .grid {
+        grid-template-columns: 1.35fr 0.85fr;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.34);
+    }
+
+    .card-gold {
+      border-color: var(--border-gold);
+      background: linear-gradient(160deg, #132033 0%, #0d1522 100%);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .balance-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .balance-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .balance-value {
+      font-size: clamp(28px, 5vw, 38px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .balance-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover { border-color: var(--border-gold); background: rgba(255, 255, 255, 0.06); }
+    .icon-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .status-active {
+      color: var(--success);
+      background: var(--success-soft);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .status-pending {
+      color: var(--warning);
+      background: var(--warning-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .status-failed {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .account-box {
+      background: rgba(8, 13, 22, 0.65);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .account-number-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .account-number {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: clamp(24px, 5vw, 32px);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+    }
+
+    .account-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+    }
+
+    .meta-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-size: 15px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .btn-primary {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 14px 20px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #080d16;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.16s ease, filter 0.16s ease, opacity 0.16s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--gold);
+      color: #080d16;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .btn-copy:hover { filter: brightness(1.08); }
+    .btn-copy.copied { background: var(--success); color: #052e16; }
+
+    .bank-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 16px 0 18px;
+    }
+
+    .bank-option {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--bg-elevated);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .bank-option:hover:not(.is-disabled) { border-color: var(--border-gold); }
+    .bank-option.is-selected {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .bank-option.is-disabled {
+      opacity: 0.56;
+      cursor: not-allowed;
+    }
+
+    .bank-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .bank-option-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bank-option-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .bank-option-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .alert {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin: 14px 0;
+      border: 1px solid transparent;
+    }
+
+    .alert-info {
+      background: var(--gold-soft);
+      border-color: var(--border-gold);
+      color: #f3dfb0;
+    }
+
+    .alert-error {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+    }
+
+    .alert-success {
+      background: var(--success-soft);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+    }
+
+    .steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 14px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 30px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      font-size: 13px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .step-desc {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .history-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .tx-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .tx-main {
+      min-width: 190px;
+      flex: 1;
+    }
+
+    .tx-desc {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .tx-ref {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .tx-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+
+    .tx-amount {
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--success);
+    }
+
+    .tx-fee {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+    .text-link { color: var(--gold-bright); font-weight: 700; }
+
+    .loading-state {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 14px 0;
+    }
+
+    .section-gap { margin-top: 20px; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Wallet funding</h1>
-    <p class="notice">Wallet funding and dedicated deposit accounts are temporarily unavailable because no payment provider is configured.</p>
-    <p>Your existing wallet balance, transaction history, and receipts remain available and unchanged.</p>
-    <a href="dashboard.html">Return to dashboard</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark">NP</span>
+        <span class="brand-name">NATER<span>PAY</span></span>
+      </a>
+      <a class="nav-btn" href="dashboard.html">
+        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+        <span>Dashboard</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div class="hero-eyebrow">
+        <i class="fas fa-building-columns" aria-hidden="true"></i>
+        <span>Dedicated Virtual Account</span>
+      </div>
+      <h1>Fund Your Wallet</h1>
+      <p>Transfer money from any Nigerian bank app directly to your permanent NATERPAY dedicated account. Your wallet updates automatically after PocketFi confirms your deposit.</p>
+    </section>
+
+    <section class="card card-gold">
+      <div class="balance-row">
+        <div>
+          <div class="balance-label">Available Wallet Balance</div>
+          <div class="balance-value" id="walletBalance">₦0.00</div>
+        </div>
+        <div class="balance-actions">
+          <button type="button" class="icon-btn" id="toggleBalanceBtn" aria-label="Hide wallet balance">
+            <i class="fas fa-eye" id="toggleBalanceIcon" aria-hidden="true"></i>
+            <span id="toggleBalanceText">Hide</span>
+          </button>
+          <button type="button" class="icon-btn" id="refreshBtn">
+            <i class="fas fa-rotate-right" id="refreshIcon" aria-hidden="true"></i>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid section-gap">
+      <div>
+        <section class="card" id="accountSection">
+          <div class="card-header">
+            <h2 class="card-title">Your Dedicated Bank Account</h2>
+            <span class="status-badge status-active" id="activeBadge" hidden>
+              <span class="dot" aria-hidden="true"></span> Active
+            </span>
+          </div>
+
+          <div id="accountLoading" class="loading-state">
+            <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+            <span>Checking your dedicated account details...</span>
+          </div>
+
+          <div id="accountFeedback" hidden></div>
+
+          <!-- Active Dedicated Account State -->
+          <div id="activeAccountView" hidden>
+            <div class="account-box">
+              <div class="meta-label">Account Number</div>
+              <div class="account-number-row">
+                <div class="account-number" id="accNumber"></div>
+                <button type="button" class="btn-copy" id="copyAccBtn">
+                  <i class="fas fa-copy" aria-hidden="true"></i>
+                  <span id="copyAccText">Copy Number</span>
+                </button>
+              </div>
+              <div class="account-meta">
+                <div>
+                  <div class="meta-label">Bank Name</div>
+                  <div class="meta-value" id="accBankName"></div>
+                </div>
+                <div>
+                  <div class="meta-label">Account Name</div>
+                  <div class="meta-value" id="accAccountName"></div>
+                </div>
+              </div>
+            </div>
+            <div class="alert alert-info">
+              <i class="fas fa-shield-halved" aria-hidden="true"></i>
+              <span>Transfer only to the account details shown above. Your NATERPAY wallet is credited automatically once PocketFi notifies us and the payment is verified.</span>
+            </div>
+          </div>
+
+          <!-- Account Creation State -->
+          <div id="createAccountView" hidden>
+            <p class="muted small" style="margin-top:0;">
+              PocketFi recommends creating <strong>one permanent dedicated account per customer</strong>. Select your preferred bank below to generate your account.
+            </p>
+            <form id="createAccountForm">
+              <div class="bank-options" id="bankOptions" role="radiogroup" aria-label="Select preferred static bank"></div>
+              <button type="submit" class="btn-primary" id="createAccBtn">
+                <i class="fas fa-plus-circle" aria-hidden="true"></i>
+                <span id="createAccBtnText">Create Dedicated Account</span>
+              </button>
+            </form>
+            <p class="muted small" style="margin-top:14px;margin-bottom:0;">
+              Need to verify your NIN or update your identity status first? <a class="text-link" href="kyc.html">Go to Identity Verification</a>.
+            </p>
+          </div>
+        </section>
+
+        <section class="card section-gap">
+          <div class="card-header">
+            <h2 class="card-title">Recent Funding Transactions</h2>
+            <span class="muted small" id="historyCount"></span>
+          </div>
+          <div id="historyLoading" class="loading-state">
+            <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+            <span>Loading funding history...</span>
+          </div>
+          <div id="historyEmpty" class="muted small" hidden>No wallet funding transactions yet.</div>
+          <div id="historyError" class="alert alert-error" hidden></div>
+          <div class="history-list" id="historyList"></div>
+        </section>
+      </div>
+
+      <aside class="card">
+        <div class="card-header">
+          <h2 class="card-title">How to Fund Your Wallet</h2>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num">1</span>
+            <div>
+              <div class="step-title">Copy your account number</div>
+              <div class="step-desc">Use the copy button next to your dedicated account number above.</div>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-num">2</span>
+            <div>
+              <div class="step-title">Open your bank app</div>
+              <div class="step-desc">Launch your Nigerian mobile banking app or USSD transfer menu.</div>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-num">3</span>
+            <div>
+              <div class="step-title">Send your transfer</div>
+              <div class="step-desc">Paste the account number, confirm the displayed bank and account name, and transfer the amount you want to fund.</div>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-num">4</span>
+            <div>
+              <div class="step-title">Wait for PocketFi notification</div>
+              <div class="step-desc">PocketFi sends a real-time payment notification to NATERPAY as soon as your bank transfer arrives.</div>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-num">5</span>
+            <div>
+              <div class="step-title">Verified wallet credit</div>
+              <div class="step-desc">NATERPAY verifies the signature and reference securely before crediting your wallet with the settled amount received.</div>
+            </div>
+          </li>
+        </ol>
+        <div class="alert alert-info" style="margin-top:20px;margin-bottom:0;">
+          <i class="fas fa-circle-info" aria-hidden="true"></i>
+          <span>Never treat a transfer screenshot as confirmed until it appears with a <strong>success</strong> status in your funding history. PocketFi processing fees are recorded separately in each transaction receipt.</span>
+        </div>
+      </aside>
+    </div>
   </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const TOKEN_KEY = 'naterpay_token';
+      const HIDE_KEY = 'hide_balance';
+      let currentBalance = '0.00';
+      let isBalanceHidden = localStorage.getItem(HIDE_KEY) === 'true';
+      let selectedBank = '';
+      let isCreating = false;
+      let storedAccountNumber = '';
+
+      function getToken() {
+        return localStorage.getItem(TOKEN_KEY) || '';
+      }
+
+      function redirectToLogin() {
+        window.location.href = '/index.html';
+      }
+
+      function formatCurrency(val) {
+        const num = Number(val);
+        const safe = Number.isFinite(num) ? num : 0;
+        return '₦' + safe.toLocaleString('en-NG', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function formatBankDisplay(bankName) {
+        if (!bankName) return 'PocketFi Partner Bank';
+        const lower = String(bankName).trim().toLowerCase();
+        if (lower === 'kuda') return 'Kuda Bank';
+        if (lower === 'nomba') return 'Nomba';
+        if (lower === 'paga') return 'Paga';
+        if (lower === 'palmpay') return 'PalmPay';
+        return String(bankName).trim();
+      }
+
+      function renderBalance() {
+        const el = document.getElementById('walletBalance');
+        const icon = document.getElementById('toggleBalanceIcon');
+        const text = document.getElementById('toggleBalanceText');
+        const btn = document.getElementById('toggleBalanceBtn');
+        if (isBalanceHidden) {
+          el.textContent = '••••••';
+          icon.className = 'fas fa-eye-slash';
+          text.textContent = 'Show';
+          btn.setAttribute('aria-label', 'Show wallet balance');
+        } else {
+          el.textContent = formatCurrency(currentBalance);
+          icon.className = 'fas fa-eye';
+          text.textContent = 'Hide';
+          btn.setAttribute('aria-label', 'Hide wallet balance');
+        }
+      }
+
+      function showFeedback(type, message) {
+        const container = document.getElementById('accountFeedback');
+        container.textContent = '';
+        if (!message) {
+          container.hidden = true;
+          return;
+        }
+        const box = document.createElement('div');
+        box.className = `alert ${type === 'error' ? 'alert-error' : type === 'success' ? 'alert-success' : 'alert-info'}`;
+        const icon = document.createElement('i');
+        icon.className = `fas ${type === 'error' ? 'fa-circle-exclamation' : type === 'success' ? 'fa-circle-check' : 'fa-circle-info'}`;
+        icon.setAttribute('aria-hidden', 'true');
+        const span = document.createElement('span');
+        span.textContent = message;
+        box.appendChild(icon);
+        box.appendChild(span);
+        container.appendChild(box);
+        container.hidden = false;
+      }
+
+      function renderActiveAccount(account) {
+        storedAccountNumber = account.accountNumber || '';
+        document.getElementById('accNumber').textContent = storedAccountNumber;
+        document.getElementById('accBankName').textContent = formatBankDisplay(account.bankName);
+        document.getElementById('accAccountName').textContent = account.accountName || '';
+        document.getElementById('activeBadge').hidden = false;
+        document.getElementById('activeAccountView').hidden = false;
+        document.getElementById('createAccountView').hidden = true;
+      }
+
+      function renderBankOptions(banks) {
+        const container = document.getElementById('bankOptions');
+        container.textContent = '';
+        const list = Array.isArray(banks) && banks.length
+          ? banks
+          : [
+              { code: 'kuda', name: 'Kuda Bank', eligible: true },
+              { code: 'nomba', name: 'Nomba', eligible: true },
+              { code: 'paga', name: 'Paga', eligible: true },
+              { code: 'palmpay', name: 'PalmPay', eligible: false, reason: 'Requires both verified NIN and BVN.' }
+            ];
+
+        if (!list.some((b) => b.code === selectedBank && b.eligible)) {
+          const firstEligible = list.find((b) => b.eligible);
+          selectedBank = firstEligible ? firstEligible.code : '';
+        }
+
+        list.forEach((bank) => {
+          const label = document.createElement('label');
+          label.className = 'bank-option';
+          if (!bank.eligible) label.classList.add('is-disabled');
+          if (bank.code === selectedBank && bank.eligible) label.classList.add('is-selected');
+
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = 'bank';
+          radio.value = bank.code;
+          radio.disabled = !bank.eligible;
+          radio.checked = bank.code === selectedBank && bank.eligible;
+
+          const top = document.createElement('div');
+          top.className = 'bank-option-top';
+
+          const name = document.createElement('span');
+          name.className = 'bank-option-name';
+          name.textContent = bank.name || formatBankDisplay(bank.code);
+
+          const icon = document.createElement('i');
+          icon.className = bank.eligible ? 'fas fa-circle-check' : 'fas fa-lock';
+          icon.style.color = bank.code === selectedBank && bank.eligible ? '#d6ad55' : '#64748b';
+          icon.setAttribute('aria-hidden', 'true');
+
+          top.appendChild(name);
+          top.appendChild(icon);
+
+          const note = document.createElement('span');
+          note.className = 'bank-option-note';
+          note.textContent = bank.eligible
+            ? 'Permanent static account'
+            : (bank.reason || 'Unavailable until required KYC is verified.');
+
+          label.appendChild(radio);
+          label.appendChild(top);
+          label.appendChild(note);
+
+          if (bank.eligible) {
+            radio.addEventListener('change', () => {
+              selectedBank = bank.code;
+              container.querySelectorAll('.bank-option').forEach((el) => {
+                el.classList.remove('is-selected');
+                const i = el.querySelector('i');
+                if (i && !el.classList.contains('is-disabled')) i.style.color = '#64748b';
+              });
+              label.classList.add('is-selected');
+              icon.style.color = '#d6ad55';
+            });
+          }
+
+          container.appendChild(label);
+        });
+
+        document.getElementById('createAccBtn').disabled = !selectedBank || isCreating;
+      }
+
+      async function apiFetch(url, options = {}) {
+        const token = getToken();
+        if (!token) {
+          redirectToLogin();
+          throw new Error('Authentication required.');
+        }
+        const headers = Object.assign(
+          { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+          options.headers || {}
+        );
+        const res = await fetch(url, Object.assign({}, options, { headers }));
+        if (res.status === 401) {
+          redirectToLogin();
+          throw new Error('Your session has expired. Please log in again.');
+        }
+        let data = null;
+        try {
+          data = await res.json();
+        } catch (_) {
+          data = {};
+        }
+        return { res, data };
+      }
+
+      async function loadWallet() {
+        const { res, data } = await apiFetch('/api/wallet?_t=' + Date.now());
+        if (res.ok && data.success && data.wallet) {
+          currentBalance = data.wallet.availableBalance ?? data.wallet.balance ?? '0.00';
+          renderBalance();
+        }
+      }
+
+      async function loadVirtualAccount() {
+        document.getElementById('accountLoading').hidden = false;
+        showFeedback('', '');
+        try {
+          const { res, data } = await apiFetch('/api/wallet/virtual-account?_t=' + Date.now());
+          document.getElementById('accountLoading').hidden = true;
+
+          if (res.ok && data.success && data.virtualAccount) {
+            if (data.availableBalance !== undefined) {
+              currentBalance = data.availableBalance;
+              renderBalance();
+            }
+            renderActiveAccount(data.virtualAccount);
+            return;
+          }
+
+          if (res.status === 404 && data.code === 'VIRTUAL_ACCOUNT_NOT_FOUND') {
+            if (data.availableBalance !== undefined) {
+              currentBalance = data.availableBalance;
+              renderBalance();
+            }
+            document.getElementById('activeBadge').hidden = true;
+            document.getElementById('activeAccountView').hidden = true;
+            document.getElementById('createAccountView').hidden = false;
+            renderBankOptions(data.eligibleBanks);
+            return;
+          }
+
+          showFeedback('error', data.message || 'Unable to load dedicated account details.');
+        } catch (err) {
+          document.getElementById('accountLoading').hidden = true;
+          showFeedback('error', err.message || 'Network error while loading account details.');
+        }
+      }
+
+      async function loadHistory() {
+        const loadingEl = document.getElementById('historyLoading');
+        const emptyEl = document.getElementById('historyEmpty');
+        const errEl = document.getElementById('historyError');
+        const listEl = document.getElementById('historyList');
+        const countEl = document.getElementById('historyCount');
+
+        loadingEl.hidden = false;
+        emptyEl.hidden = true;
+        errEl.hidden = true;
+        listEl.textContent = '';
+
+        try {
+          const { res, data } = await apiFetch('/api/wallet/funding-history?_t=' + Date.now());
+          loadingEl.hidden = true;
+          if (!res.ok || !data.success) {
+            errEl.textContent = data.message || 'Unable to load funding transactions.';
+            errEl.hidden = false;
+            return;
+          }
+
+          const items = Array.isArray(data.transactions) ? data.transactions : [];
+          countEl.textContent = items.length ? `${items.length} recent` : '';
+          if (!items.length) {
+            emptyEl.hidden = false;
+            return;
+          }
+
+          items.forEach((tx) => {
+            const row = document.createElement('div');
+            row.className = 'tx-row';
+
+            const main = document.createElement('div');
+            main.className = 'tx-main';
+
+            const desc = document.createElement('div');
+            desc.className = 'tx-desc';
+            desc.textContent = tx.description || 'Wallet funding';
+
+            const ref = document.createElement('div');
+            ref.className = 'tx-ref';
+            const dt = tx.createdAt ? new Date(tx.createdAt).toLocaleString('en-NG') : '';
+            ref.textContent = `${tx.reference}${dt ? ' • ' + dt : ''}`;
+
+            main.appendChild(desc);
+            main.appendChild(ref);
+
+            const right = document.createElement('div');
+            right.className = 'tx-right';
+
+            const amt = document.createElement('div');
+            amt.className = 'tx-amount';
+            amt.textContent = '+' + formatCurrency(tx.amount);
+
+            const status = document.createElement('span');
+            const st = String(tx.status || 'pending').toLowerCase();
+            status.className = `status-badge ${st === 'success' ? 'status-active' : st === 'failed' || st === 'reversed' || st === 'cancelled' ? 'status-failed' : 'status-pending'}`;
+            status.textContent = st;
+
+            right.appendChild(amt);
+            right.appendChild(status);
+
+            const feeNum = Number(tx.fee);
+            if (Number.isFinite(feeNum) && feeNum > 0) {
+              const feeLine = document.createElement('div');
+              feeLine.className = 'tx-fee';
+              const grossLabel = tx.grossAmount ? `Gross ${formatCurrency(tx.grossAmount)} • ` : '';
+              feeLine.textContent = `${grossLabel}Fee ${formatCurrency(tx.fee)}`;
+              right.appendChild(feeLine);
+            }
+
+            row.appendChild(main);
+            row.appendChild(right);
+            listEl.appendChild(row);
+          });
+        } catch (err) {
+          loadingEl.hidden = true;
+          errEl.textContent = err.message || 'Unable to load funding transactions.';
+          errEl.hidden = false;
+        }
+      }
+
+      async function handleCreateAccount(event) {
+        event.preventDefault();
+        if (isCreating) return;
+        if (!selectedBank) {
+          showFeedback('error', 'Please select a bank provider first.');
+          return;
+        }
+
+        isCreating = true;
+        const btn = document.getElementById('createAccBtn');
+        const btnText = document.getElementById('createAccBtnText');
+        btn.disabled = true;
+        btnText.textContent = 'Creating dedicated account...';
+        showFeedback('', '');
+
+        try {
+          const { res, data } = await apiFetch('/api/wallet/virtual-account', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ bank: selectedBank })
+          });
+
+          if (res.ok && data.success && data.virtualAccount) {
+            renderActiveAccount(data.virtualAccount);
+            showFeedback('success', data.message || 'Your dedicated virtual account is ready.');
+          } else {
+            showFeedback('error', data.message || 'Could not create your dedicated account.');
+          }
+        } catch (err) {
+          showFeedback('error', err.message || 'Network error while creating your account.');
+        } finally {
+          isCreating = false;
+          btn.disabled = !selectedBank;
+          btnText.textContent = 'Create Dedicated Account';
+        }
+      }
+
+      async function copyAccountNumber() {
+        if (!storedAccountNumber) return;
+        const btn = document.getElementById('copyAccBtn');
+        const textEl = document.getElementById('copyAccText');
+        let copied = false;
+
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(storedAccountNumber);
+            copied = true;
+          } catch (_) {}
+        }
+        if (!copied) {
+          const temp = document.createElement('textarea');
+          temp.value = storedAccountNumber;
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.select();
+          try {
+            copied = document.execCommand('copy');
+          } catch (_) {}
+          document.body.removeChild(temp);
+        }
+
+        if (copied) {
+          btn.classList.add('copied');
+          textEl.textContent = 'Copied!';
+          setTimeout(() => {
+            btn.classList.remove('copied');
+            textEl.textContent = 'Copy Number';
+          }, 2200);
+        }
+      }
+
+      function initRealtime() {
+        if (typeof window.io !== 'function') return;
+        const token = getToken();
+        if (!token) return;
+        try {
+          const socket = window.io(window.location.origin, {
+            auth: { token }
+          });
+          socket.on('wallet:update', (payload) => {
+            if (payload && payload.balance !== undefined) {
+              currentBalance = payload.balance;
+              renderBalance();
+            }
+            loadHistory();
+          });
+          socket.on('dashboard:refresh', () => {
+            loadWallet();
+            loadHistory();
+          });
+        } catch (_) {}
+      }
+
+      async function refreshAll() {
+        const btn = document.getElementById('refreshBtn');
+        const icon = document.getElementById('refreshIcon');
+        btn.disabled = true;
+        icon.classList.add('fa-spin');
+        try {
+          await Promise.all([loadWallet(), loadVirtualAccount(), loadHistory()]);
+        } finally {
+          icon.classList.remove('fa-spin');
+          btn.disabled = false;
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        if (!getToken()) {
+          redirectToLogin();
+          return;
+        }
+        renderBalance();
+        document.getElementById('toggleBalanceBtn').addEventListener('click', () => {
+          isBalanceHidden = !isBalanceHidden;
+          localStorage.setItem(HIDE_KEY, String(isBalanceHidden));
+          renderBalance();
+        });
+        document.getElementById('refreshBtn').addEventListener('click', refreshAll);
+        document.getElementById('copyAccBtn').addEventListener('click', copyAccountNumber);
+        document.getElementById('createAccountForm').addEventListener('submit', handleCreateAccount);
+
+        refreshAll();
+        initRealtime();
+      });
+    })();
+  </script>
 </body>
 </html>
