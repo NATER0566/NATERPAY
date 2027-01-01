@@ -65,28 +65,54 @@
                 <a href="#contact" class="np-nav__link">Contact</a>
             </nav>
 
-            <div class="np-header__actions">
-                <a href="/login.html" class="np-btn np-btn--ghost np-btn--sm">Login</a>
-                <a href="/register.html" class="np-btn np-btn--primary np-btn--sm">Get Started</a>
-            </div>
+            <div class="np-header__controls">
+                <div class="np-header__actions">
+                    <a href="/login.html" class="np-btn np-btn--secondary np-btn--sm">Login</a>
+                    <a href="/register.html" class="np-btn np-btn--primary np-btn--sm">Register</a>
+                </div>
 
-            <button
-                type="button"
-                id="mobileMenuToggle"
-                class="np-menu-toggle"
-                aria-expanded="false"
-                aria-controls="mobileDrawer"
-                aria-label="Open navigation menu"
-            >
-                <i class="fas fa-bars" aria-hidden="true"></i>
-            </button>
+                <button
+                    type="button"
+                    id="mobileMenuToggle"
+                    class="np-menu-toggle"
+                    aria-expanded="false"
+                    aria-controls="mobileDrawer"
+                    aria-label="Open navigation menu"
+                >
+                    <i class="fas fa-bars" aria-hidden="true"></i>
+                    <span class="np-menu-toggle__label">Menu</span>
+                </button>
+            </div>
         </div>
     </header>
 
-    <!-- Accessible Mobile Navigation Drawer -->
+    <!-- Accessible Full-Height Navigation Sidebar -->
     <div id="mobileDrawer" class="np-mobile-drawer" aria-hidden="true">
-        <div class="np-mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="Mobile navigation">
-            <nav class="np-mobile-nav" aria-label="Mobile navigation links">
+        <div class="np-mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="Site navigation">
+            <div class="np-mobile-drawer__header">
+                <a href="#home" class="np-brand" aria-label="NATERPAY Home">
+                    <img
+                        data-brand-logo
+                        src="assets/images/naterpay-mark.png"
+                        alt="NATERPAY logo"
+                        class="np-brand__mark"
+                        width="34"
+                        height="34"
+                        onerror="this.onerror=null;this.src='logopay.jpg.jpg';"
+                    >
+                    <span data-brand-text class="np-brand__text">NATER<span class="brand-accent">PAY</span></span>
+                </a>
+                <button
+                    type="button"
+                    id="mobileDrawerClose"
+                    class="np-drawer-close"
+                    aria-label="Close navigation menu"
+                >
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <nav class="np-mobile-nav" aria-label="Sidebar navigation links">
                 <a href="#home" class="np-mobile-nav__link is-active">Home <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
                 <a href="#services" class="np-mobile-nav__link">Services <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
                 <a href="#how-it-works" class="np-mobile-nav__link">How It Works <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
@@ -94,8 +120,9 @@
                 <a href="#faqs" class="np-mobile-nav__link">FAQs <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
                 <a href="#contact" class="np-mobile-nav__link">Contact <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
             </nav>
+
             <div class="np-mobile-drawer__actions">
-                <a href="/register.html" class="np-btn np-btn--primary np-btn--block">Get Started / Create Account</a>
+                <a href="/register.html" class="np-btn np-btn--primary np-btn--block">Register / Create Account</a>
                 <a href="/login.html" class="np-btn np-btn--secondary np-btn--block">Login</a>
             </div>
         </div>
