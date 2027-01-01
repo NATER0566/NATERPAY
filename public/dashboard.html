@@ -1,1292 +1,774 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function(OneSignal) {
-    await OneSignal.init({
-      appId: "48a27a07-6534-4f69-a80b-f195e4c1a2fc", // Matches your exact NATER-PAY App ID
-    });
-  });
-</script>
-    
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4661775522120249" crossorigin="anonymous"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="dynamicTitle">NATER-PAY | Enterprise Terminal Dashboard</title>
-    
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    
-    <!-- html2canvas for generating beautiful shareable receipt images -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="/socket.io/socket.io.js"></script>
+    <title id="dynamicTitle">NATERPAY | Customer Dashboard</title>
+    <meta name="theme-color" content="#082B61">
 
+    <!-- OneSignal Push Notifications (Preserved unchanged) -->
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function(OneSignal) {
+            await OneSignal.init({
+                appId: "48a27a07-6534-4f69-a80b-f195e4c1a2fc",
+            });
+        });
+    </script>
+
+    <!-- Existing Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4661775522120249" crossorigin="anonymous"></script>
+
+    <!-- Existing Vignette Ad Script -->
     <script>(function(s){s.dataset.zone='11384420',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-    
-    <style>
-        :root { --red: #d32f2f; --gold: #FFD700; --bg: #030303; --card-bg: rgba(20, 20, 20, 0.95); --glass: rgba(255, 255, 255, 0.03); }
-        
-        body { 
-            background: var(--bg); color: white; font-family: 'Montserrat', sans-serif; 
-            margin: 0; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; 
-        }
 
-        #starCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
+    <link rel="icon" type="image/png" href="assets/images/naterpay-favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-        header {
-            position: sticky; top: 0; width: 100%; padding: 15px 5%;
-            background: rgba(0, 0, 0, 0.98); border-bottom: 2.5px solid var(--gold);
-            display: flex; justify-content: space-between; align-items: center; 
-            z-index: 1000; backdrop-filter: blur(15px);
-            box-shadow: 0 4px 30px rgba(0,0,0,0.8); 
-            gap: clamp(15px, 4vw, 50px);
-            flex-wrap: nowrap;
-        }
+    <!-- Shared Homepage Brand Design System + Dashboard Styles -->
+    <link rel="stylesheet" href="assets/css/global.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css">
 
-        .brand-wrapper {
-            display: flex; align-items: center; gap: 12px; cursor: pointer;
-            padding: 5px 15px 5px 5px; border-radius: 12px; transition: all 0.3s ease; flex-shrink: 0;
-        }
-        .menu-trigger-icon {
-            background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.4);
-            color: var(--gold); width: 42px; height: 42px; border-radius: 10px;
-            display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
-            box-shadow: 0 0 10px rgba(255,215,0,0.2); flex-shrink: 0;
-        }
-        
-        .brand-text { 
-            font-family: 'Cinzel', serif; font-weight: 900; letter-spacing: 2px; 
-            text-transform: uppercase; line-height: 0.85; flex-shrink: 0;
-            display: flex; flex-direction: column; align-items: flex-start;
-        }
-        .site-part-1 { color: var(--gold); font-size: clamp(1.4rem, 5vw, 1.8rem); text-shadow: 0 2px 5px rgba(255,215,0,0.3); } 
-        .site-part-2 { color: var(--red); font-size: clamp(1rem, 3.5vw, 1.4rem); letter-spacing: 3px; }
-
-        .gateway-btn-wrapper { margin-left: auto; flex-shrink: 1; display: flex; justify-content: flex-end; min-width: 80px; }
-        .gateway-btn-wrapper .btn {
-            display: flex; align-items: center; justify-content: center; gap: 6px;
-            text-align: left; line-height: 1.1; padding: 8px 12px;
-        }
-
-        .dashboard-container { max-width: 1300px; margin: 30px auto; padding: 0 20px; flex: 1; width: 100%; }
-        
-        .stat-card { 
-            background: var(--glass); border: 1px solid #222; border-radius: 20px; padding: 15px; 
-            text-align: left; transition: 0.3s; min-height: 85px; display: flex; flex-direction: column; 
-            justify-content: center; animation: pulse-border 4s infinite ease-in-out; 
-            word-wrap: break-word; overflow-wrap: break-word; 
-        }
-        .stat-label { color: #ffffff !important; font-size: 0.65rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; text-shadow: 0 1px 2px #000; }
-        .stat-value { font-family: 'Cinzel', serif; font-size: clamp(1rem, 4vw, 1.2rem); color: #fff; margin-top: 5px; font-weight: 900; word-break: break-all; }
-
-        .biographic-identity-card {
-            background: linear-gradient(135deg, rgba(15,15,15,0.95) 0%, rgba(5,5,5,0.98) 100%);
-            border: 1.5px solid rgba(255, 215, 0, 0.3); border-radius: 24px; padding: 20px 25px;
-            margin-bottom: 25px; box-shadow: 0 12px 35px rgba(0,0,0,0.6);
-            animation: pulse-border 4.5s infinite ease-in-out;
-        }
-        .identity-badge-title { font-size: 1.25rem; font-weight: 800; color: #ffffff; text-shadow: 0 2px 4px #000; margin: 0; word-wrap: break-word; }
-        
-        .security-guard-warning-pill {
-            padding: 4px 12px; border-radius: 50px; border: 1px solid transparent;
-            font-size: 0.68rem; font-weight: 800; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 6px;
-            transition: all 0.3s ease; white-space: nowrap;
-        }
-
-        .kyc-clickable-badge { cursor: pointer; transition: 0.3s; }
-        .kyc-clickable-badge:hover { transform: scale(1.05); filter: brightness(1.2); }
-
-        .balance-card { background: linear-gradient(145deg, #111 0%, #222 100%); border: 2px solid var(--gold); border-radius: 30px; padding: clamp(25px, 5vw, 45px); margin: 25px 0 40px 0; box-shadow: 0 20px 50px rgba(0,0,0,0.5); position: relative; animation: pulse-border 5s infinite ease-in-out; }
-        .amount-text { font-family: 'Cinzel', serif; font-size: clamp(2rem, 8vw, 3.5rem); color: var(--gold); font-weight: 900; word-break: break-word; }
-
-        .balance-toggle-btn {
-            background: rgba(255, 215, 0, 0.1); border: 1px solid rgba(255, 215, 0, 0.4); color: var(--gold);
-            border-radius: 50px; padding: 6px 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            font-size: 0.75rem; font-weight: 800; text-transform: uppercase; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.4);
-        }
-        .balance-toggle-btn:hover { background: var(--gold); color: #000; transform: scale(1.05); box-shadow: 0 4px 10px rgba(255, 215, 0, 0.4); }
-
-        .ecosystem-section-title { font-family: 'Cinzel', serif; font-size: 1.2rem; font-weight: 900; color: var(--gold); border-bottom: 1px solid rgba(255,215,0,0.2); padding-bottom: 10px; margin-bottom: 20px; margin-top: 40px; display: flex; align-items: center; gap: 10px; }
-
-        .service-wrapper-node { transition: all 0.35s ease; position: relative; }
-        .service-link { background: var(--card-bg); border: 1px solid #333; border-radius: 20px; padding: 15px 8px; text-align: center; transition: 0.4s; text-decoration: none; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; min-height: 110px; position: relative; overflow: hidden; }
-        .service-link:hover { border-color: #ffffff; transform: translateY(-5px); box-shadow: 0 8px 25px rgba(255,215,0,0.25); background: rgba(30, 30, 30, 0.95); }
-        .service-link i.main-icon { font-size: 1.6rem; margin-bottom: 10px; color: var(--gold); text-shadow: 0 0 10px rgba(255,215,0,0.4); position: relative; z-index: 2; transition: 0.3s; }
-        .service-link span { font-size: clamp(0.6rem, 2vw, 0.72rem); color: #ffffff !important; font-weight: 800; text-transform: uppercase; width: 100%; word-wrap: break-word; line-height: 1.3; letter-spacing: 0.5px; text-shadow: 0 1px 2px #000; position: relative; z-index: 2; }
-
-        .service-link.loading { border-color: #2eb82e; background: rgba(46, 184, 46, 0.1); transform: scale(0.95); box-shadow: inset 0 0 15px rgba(46, 184, 46, 0.2); }
-        .service-link.loading i.main-icon { color: #2eb82e; text-shadow: 0 0 15px rgba(46, 184, 46, 0.6); }
-
-        @keyframes pumping {
-            0% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); }
-            50% { box-shadow: 0 0 30px rgba(212, 175, 55, 0.8); border-color: #ffd700; }
-            100% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); }
-        }
-        @keyframes spin-pulse {
-            0% { transform: rotate(0deg) scale(1); }
-            50% { transform: rotate(180deg) scale(1.3); filter: drop-shadow(0 0 8px #fff); }
-            100% { transform: rotate(360deg) scale(1); }
-        }
-
-        .high-priority-glow {
-            position: relative;
-            overflow: hidden;
-            border: 1.5px solid var(--gold) !important;
-            animation: pumping 2.5s infinite ease-in-out !important;
-        }
-        .high-priority-glow::before {
-            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
-            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,215,0,0.6) 50%, rgba(255,255,255,0) 100%);
-            transform: skewX(-25deg);
-            animation: refractive-shine 3.5s infinite;
-            z-index: 1; pointer-events: none;
-        }
-        .high-priority-glow > * { position: relative; z-index: 2; }
-        
-        .star-badge {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-            color: #fff;
-            font-size: 1rem !important;
-            z-index: 3;
-            text-shadow: 0 0 8px rgba(255,215,0,1);
-            animation: spin-pulse 3s infinite linear;
-            margin-bottom: 0 !important;
-        }
-
-        @keyframes refractive-shine { 0% { left: -100%; } 20% { left: 200%; } 100% { left: 200%; } }
-
-        @keyframes pulse-border {
-            0%, 100% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.15), inset 0 0 5px rgba(255, 215, 0, 0.1); border-color: rgba(255, 215, 0, 0.3); }
-            50% { box-shadow: 0 0 35px rgba(255, 215, 0, 0.5), inset 0 0 15px rgba(255, 255, 255, 0.15); border-color: #ffffff; }
-        }
-
-        .transaction-box { background: var(--card-bg); border-radius: 25px; padding: 25px; border: 1px solid #333; margin-top: 50px; margin-bottom: 50px; }
-        
-        #txBody { max-height: 380px; overflow-y: auto; overflow-x: hidden; padding-right: 5px; }
-        #txBody::-webkit-scrollbar { width: 5px; }
-        #txBody::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 10px; }
-        
-        .transaction-row {
-            display: flex; justify-content: space-between; align-items: center; 
-            padding: 15px 0; border-bottom: 1px solid #222;
-        }
-        .transaction-row:last-child { border-bottom: none; }
-        .tx-left { display: flex; flex-direction: column; max-width: 60%; }
-        .tx-type { font-weight: 800; font-size: 0.9rem; text-transform: uppercase; color: #fff; word-wrap: break-word; }
-        .tx-desc { font-size: 0.75rem; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .tx-date { font-size: 0.7rem; color: #555; margin-top: 3px; }
-        
-        .tx-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
-        .tx-amount { font-family: 'Cinzel', serif; font-weight: 900; font-size: 1.1rem; }
-        .status-pill { padding: 3px 10px; border-radius: 50px; font-size: 0.6rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; margin-top: 5px;}
-        
-        .promo-banner { 
-            background: linear-gradient(90deg, #d32f2f, #8b0000); 
-            border-radius: 20px; padding: 20px; margin-bottom: 35px; 
-            display: flex; align-items: center; justify-content: space-between; 
-            border: 1px solid rgba(255,255,255,0.1); flex-wrap: wrap; gap: 10px; 
-            transition: all 0.4s ease;
-        }
-
-        .custom-terminal-sidebar { background: rgba(10, 10, 10, 0.95) !important; border-right: 2px solid var(--gold); backdrop-filter: blur(25px); box-shadow: 15px 0 40px rgba(0,0,0,0.8); width: 280px !important; }
-        .sidebar-menu-link { display: flex; align-items: center; gap: 15px; padding: 16px 24px; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid rgba(255,255,255,0.04); transition: all 0.3s ease; }
-        .sidebar-menu-link:hover { background: rgba(255,215,0,0.05); color: var(--gold); padding-left: 32px; }
-        .sidebar-menu-link i.main-icon { color: var(--gold); font-size: 1.1rem; width: 24px; text-align: center; }
-        
-        footer { background: linear-gradient(180deg, rgba(15,15,15,0.98) 0%, #000000 100%); border-top: 2.5px solid var(--gold); padding: 40px 6% 20px 6%; margin-top: 60px; position: relative; z-index: 5; }
-        .footer-compliance-tag { color: #ffffff !important; font-weight: 800; font-size: 0.85rem; letter-spacing: 2px; text-shadow: 0px 2px 4px rgba(0,0,0,1); }
-
-        /* -----------------------------------------------------------------------------------
-           [ULTIMATE] DUAL-MODE PROFESSIONAL NOTIFICATION UI (NO OVERLAPPING, PERFECT SCALING)
-           ----------------------------------------------------------------------------------- */
-        #opayNotifCard {
-            display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 99999; 
-            /* Improved transparency: See the dashboard clearly behind it */
-            background: rgba(0, 0, 0, 0.35); 
-            backdrop-filter: blur(3px); 
-            align-items: center; justify-content: center; flex-direction: column;
-        }
-        
-        .notif-modal-wrapper {
-            display: flex; flex-direction: column; align-items: center; gap: 15px;
-            animation: opayPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            width: 100%;
-        }
-        @keyframes opayPop { from { transform: scale(0.9) translateY(40px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
-        
-        .notif-modal-content {
-            width: 92vw; max-width: 450px; position: relative; display: flex; flex-direction: column;
-            /* Premium Shining Box Shadow and highly curved border */
-            box-shadow: 0 25px 65px rgba(0,0,0,0.9), 0 0 25px rgba(212,175,55,0.3); 
-            border-radius: 28px;
-            background: #080808;
-            border: 1.5px solid rgba(212, 175, 55, 0.6);
-            overflow: hidden;
-            animation: breatheGlow 4s infinite ease-in-out;
-        }
-
-        @keyframes breatheGlow {
-            0%, 100% { box-shadow: 0 25px 65px rgba(0,0,0,0.9), 0 0 15px rgba(212,175,55,0.2); border-color: rgba(212, 175, 55, 0.4); }
-            50% { box-shadow: 0 25px 65px rgba(0,0,0,0.9), 0 0 35px rgba(212,175,55,0.5); border-color: rgba(212, 175, 55, 0.8); }
-        }
-
-        /* Subtle Light Sweep */
-        .notif-modal-content::after {
-            content: ''; position: absolute; top: 0; left: -150%; width: 50%; height: 100%;
-            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,215,0,0.06) 50%, rgba(255,255,255,0) 100%);
-            transform: skewX(-25deg); animation: cardShineSweep 6s infinite ease-in-out; pointer-events: none; z-index: 10;
-        }
-        @keyframes cardShineSweep { 0% { left: -150%; } 15% { left: 200%; } 100% { left: 200%; } }
-
-        /* HEADER: Perfect Flexbox to prevent Overlapping. STATIC IDENTITY. */
-        .notif-header-brand {
-            background: linear-gradient(90deg, #111, #000); padding: 18px 20px; 
-            border-bottom: 1.5px solid rgba(212, 175, 55, 0.3); position: relative; z-index: 5;
-            display: flex; justify-content: space-between; align-items: flex-start; gap: 15px;
-        }
-        .static-identity-header {
-            color: #fff; font-family: 'Cinzel', serif; font-weight: 900; font-size: 0.95rem;
-            letter-spacing: 2px; text-transform: uppercase; display: flex; align-items: flex-start; gap: 10px;
-        }
-        .static-identity-header i { margin-top: 3px; }
-        
-        .notif-badge-container {
-            flex-shrink: 0; /* Strictly prevents the badge from being squished */
-            margin-top: 2px;
-        }
-
-        /* Dynamic Broadcast Badges */
-        .badge-indicator-global {
-            background: #d32f2f; color: #FFF; font-size: 0.6rem; padding: 6px 12px; 
-            border-radius: 8px; letter-spacing: 1px; font-weight: 900; font-family: 'Montserrat', sans-serif;
-            text-transform: uppercase; box-shadow: 0 0 10px rgba(211, 47, 47, 0.5); border: 1px solid #ff4d4d;
-        }
-        .badge-indicator-personal {
-            background: #2eb82e; color: #FFF; font-size: 0.6rem; padding: 6px 12px; 
-            border-radius: 8px; letter-spacing: 1px; font-weight: 900; font-family: 'Montserrat', sans-serif;
-            text-transform: uppercase; box-shadow: 0 0 10px rgba(46, 184, 46, 0.5); border: 1px solid #47d147;
-        }
-
-        .notif-main-body {
-            position: relative; z-index: 5; display: flex; flex-direction: column; width: 100%;
-        }
-
-        /* UPLOADED TITLE STYLING */
-        .notif-dynamic-title-area {
-            padding: 20px 20px 10px 20px; background: #080808; text-align: center;
-        }
-        .notif-uploaded-title {
-            color: var(--gold); font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.15rem;
-            text-transform: uppercase; margin: 0; letter-spacing: 1px;
-        }
-        
-        .notif-uploaded-title-text {
-            color: var(--gold); font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.3rem;
-            text-transform: uppercase; margin: 0 0 15px 0; letter-spacing: 1px; text-shadow: 0 2px 5px rgba(0,0,0,0.5);
-        }
-
-        /* ---------------- IMAGE MODE (Full focus, no text body) ---------------- */
-        .notif-img-wrapper {
-            width: 100%; background: #000; display: flex; justify-content: center; align-items: center;
-            padding: 10px 0; /* Slight padding to keep it off the edges */
-        }
-        .notif-img { 
-            max-width: 100%; 
-            height: auto; 
-            max-height: 55vh; /* Fits perfectly on screen */
-            object-fit: contain; /* PERFECT RENDERING: NO CROPPING OR HIDING */
-            display: block; 
-            margin: 0 auto;
-        }
-
-        /* ---------------- TEXT MODE (No image, glowing typography) ---------------- */
-        .notif-text-wrapper {
-            padding: 30px 25px; text-align: center;
-            background: radial-gradient(circle at center, #1a1a1a 0%, #050505 100%);
-            border-bottom: 1px solid #222;
-        }
-        .notif-text-icon {
-            font-size: 3.5rem; color: var(--gold); margin-bottom: 20px;
-            filter: drop-shadow(0 0 15px rgba(212,175,55,0.4));
-            animation: floatIcon 3s infinite ease-in-out;
-        }
-        @keyframes floatIcon { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-        .notif-text-content {
-            color: #f0f0f0; font-size: 1.05rem; line-height: 1.6; font-weight: 600; margin: 0;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
-        }
-
-        /* ACTION AREA & BUTTON */
-        .notif-action-area { padding: 20px 25px 25px 25px; background: #050505; }
-        
-        .notif-btn { 
-            background: linear-gradient(45deg, var(--gold), #ffdf00); color: #000; border: none; width: 100%; 
-            padding: 16px; font-weight: 900; border-radius: 14px; font-size: 1rem; 
-            letter-spacing: 2px; box-shadow: 0 4px 20px rgba(212,175,55,0.3); transition: all 0.3s ease; 
-            cursor: pointer; text-transform: uppercase; font-family: 'Montserrat', sans-serif;
-        }
-        .notif-btn:hover { background: #fff; transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 25px rgba(212,175,55,0.6); }
-        
-        .notif-close-bottom {
-            background: rgba(0,0,0,0.7); border: 2px solid rgba(255, 255, 255, 0.3); border-radius: 50%;
-            width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
-            color: rgba(255, 255, 255, 0.7); font-size: 1.2rem; cursor: pointer; transition: 0.3s; backdrop-filter: blur(5px);
-        }
-        .notif-close-bottom:hover { background: rgba(255,255,255,0.15); color: #fff; border-color: #fff; transform: scale(1.1); }
-
-        .fee-badge-small { display: inline-block; background: rgba(255, 68, 68, 0.15); color: #ff4444; padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; margin-top: 4px; font-weight: bold; border: 1px solid rgba(255, 68, 68, 0.3); }
-        .footer-links a { color: #aaa; text-decoration: none; font-size: 0.85rem; font-weight: 600; transition: color 0.3s ease; }
-        .footer-links a:hover { color: var(--gold); }
-        .footer-links-divider { color: #555; margin: 0 10px; }
-    </style>
+    <!-- Existing Functional Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+    <script src="/socket.io/socket.io.js" defer></script>
 </head>
-<body>
+<body data-page="dashboard" class="np-dash-body">
+    <a class="skip-link" href="#dashboardMain">Skip to main content</a>
 
-<canvas id="starCanvas"></canvas>
+    <!-- Notification Modal Container (Preserved ID for Dual-Mode Announcements) -->
+    <div id="opayNotifCard" class="np-notif-overlay" role="dialog" aria-modal="true" aria-label="System Announcement" aria-hidden="true"></div>
 
-<!-- Container for Full Screen Transparent Notification -->
-<div id="opayNotifCard"></div>
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="dashboardBackdrop" class="np-sidebar-backdrop" aria-hidden="true"></div>
 
-<div class="offcanvas offcanvas-start custom-terminal-sidebar" tabindex="-1" id="terminalHubSidebar" aria-labelledby="terminalHubSidebarLabel">
-    <div class="offcanvas-header border-bottom border-secondary border-opacity-25 py-4 px-4">
-        <h5 class="offcanvas-title brand-text m-0" id="terminalHubSidebarLabel">
-            <span class="site-part-1">NATER</span><span class="site-part-2">PAY</span>
-        </h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-    </div>
-    <div class="offcanvas-body p-0">
-        <nav class="d-flex flex-column">
-            <a href="dashboard.html" class="sidebar-menu-link"><i class="fas fa-th-large main-icon"></i> Hub Central</a>
-            <a href="kyc.html" class="sidebar-menu-link text-warning"><i class="fas fa-id-badge main-icon"></i> Identity KYC</a>
-            <a href="profile.html" class="sidebar-menu-link"><i class="fas fa-id-card main-icon"></i> Profile Terminal</a>
-            <a href="merchant-dashboard.html" class="sidebar-menu-link"><i class="fas fa-store main-icon"></i> Merchant Hub</a>
-            <a href="security.html" class="sidebar-menu-link"><i class="fas fa-lock main-icon"></i> Vault Security</a>
-            <a href="support.html" class="sidebar-menu-link"><i class="fas fa-headset main-icon"></i> Support Tickets</a>
-            <a href="  naterpay_ai.html " class="sidebar-menu-link"><i class="fas fa-code main-icon"></i> Developer APIs</a>
-            
-            <hr class="border-secondary border-opacity-25 my-2">
-            <a href="about.html" class="sidebar-menu-link" style="opacity: 0.8;"><i class="fas fa-info-circle main-icon"></i> About Ecosystem</a>
-            <a href="founder.html" class="sidebar-menu-link" style="opacity: 0.9; color: var(--gold);"><i class="fas fa-user-tie main-icon"></i> Executive Founder</a>
-            <a href="policy.html" class="sidebar-menu-link" style="opacity: 0.8;"><i class="fas fa-shield-alt main-icon"></i> Legal & Policy</a>
-        </nav>
-    </div>
-</div>
-
-<header>
-    <div class="brand-wrapper" data-bs-toggle="offcanvas" data-bs-target="#terminalHubSidebar" aria-controls="terminalHubSidebar">
-        <div class="menu-trigger-icon"><i class="fas fa-bars"></i></div>
-        <div class="brand-text" id="siteBranding">
-            <span class="site-part-1">NATER</span>
-            <span class="site-part-2">PAY</span>
-        </div>
-    </div>
-    
-    <div class="d-flex align-items-center gap-2 gap-sm-3 ms-auto">
-        <div class="gateway-btn-wrapper dropdown m-0">
-            <button class="btn btn-warning text-dark rounded-pill fw-bold dropdown-toggle" type="button" id="gatewayMenuDropdownLinkBtn" data-bs-toggle="dropdown" aria-expanded="false" style="border: 2px solid var(--gold); box-shadow: 0 4px 15px rgba(255,215,0,0.4);">
-                <i class="fas fa-terminal me-sm-1" style="font-size: 1.1rem;"></i>
-                <span class="d-none d-sm-inline">GATEWAY TERMINAL</span>
-                <span class="d-inline d-sm-none" style="font-size: 0.72rem; font-weight: 900;">GATEWAY<br>NODE</span>
+    <!-- Left Navigation Sidebar (Fixed on Desktop, Slide-in Drawer on Tablet/Mobile) -->
+    <aside id="dashboardSidebar" class="np-sidebar" aria-label="Dashboard navigation">
+        <div class="np-sidebar__header">
+            <a href="dashboard.html" class="np-brand np-brand--light" aria-label="NATERPAY Dashboard">
+                <img
+                    data-brand-logo
+                    src="assets/images/naterpay-mark.png"
+                    alt="NATERPAY logo"
+                    class="np-brand__mark np-brand__mark--sidebar"
+                    width="36"
+                    height="36"
+                    onerror="this.onerror=null;this.src='logopay.jpg.jpg';"
+                >
+                <span class="np-sidebar__brand-copy">
+                    <span data-brand-text class="np-brand__text">NATER<span class="brand-accent">PAY</span></span>
+                    <span class="np-sidebar__tagline">Payments Made Simple.</span>
+                </span>
+            </a>
+            <button
+                type="button"
+                id="dashboardSidebarClose"
+                class="np-sidebar__close"
+                aria-label="Close sidebar menu"
+            >
+                <i class="fas fa-xmark" aria-hidden="true"></i>
             </button>
-            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end border-warning shadow-lg" aria-labelledby="gatewayMenuDropdownLinkBtn">
-                <li id="adminMenuWrapper" style="display: none;">
-                    <a class="dropdown-item text-warning fw-bold" href="admin.html">
-                        <i class="fas fa-user-shield me-2"></i> ADMIN CONTROL PANEL
-                    </a>
-                </li>
-                <li id="adminDivider" style="display: none;"><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item fw-bold" href="kyc.html"><i class="fas fa-id-badge me-2 text-warning"></i> Identity KYC</a></li>
-                <li><a class="dropdown-item fw-bold" href="profile.html"><i class="fas fa-id-card me-2"></i> Profile Setup</a></li>
-                <li><a class="dropdown-item fw-bold" href="security.html"><i class="fas fa-lock me-2"></i> Security Pins</a></li>
-                <li><a class="dropdown-item fw-bold" href="referrals.html"><i class="fas fa-users me-2"></i> Network Tree</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item text-danger fw-bold" href="logout.html"><i class="fas fa-sign-out-alt me-2"></i> Disconnect Session</a></li>
-            </ul>
         </div>
-    </div>
-</header>
 
-<div class="dashboard-container">
-    <div class="biographic-identity-card">
-        <div class="row align-items-center g-3">
-            <div class="col-auto">
-                <div class="user-avatar-shell"><i class="fas fa-user-shield text-warning h4 m-0"></i></div>
+        <nav class="np-sidebar__nav">
+            <div class="np-sidebar__group">
+                <a href="dashboard.html" class="np-sidebar__link is-active" aria-current="page">
+                    <i class="fas fa-house" aria-hidden="true"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="data.html" class="np-sidebar__link">
+                    <i class="fas fa-wifi" aria-hidden="true"></i>
+                    <span>Data</span>
+                </a>
+                <a href="airtime.html" class="np-sidebar__link">
+                    <i class="fas fa-mobile-screen-button" aria-hidden="true"></i>
+                    <span>Airtime</span>
+                </a>
+                <a href="power.html" class="np-sidebar__link">
+                    <i class="fas fa-bolt" aria-hidden="true"></i>
+                    <span>Electricity</span>
+                </a>
+                <a href="cable.html" class="np-sidebar__link">
+                    <i class="fas fa-tv" aria-hidden="true"></i>
+                    <span>Cable TV</span>
+                </a>
+                <a href="exams.html" class="np-sidebar__link">
+                    <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                    <span>Education Pins</span>
+                </a>
             </div>
-            <div class="col-auto" style="max-width: 60%;">
-                <h5 class="identity-badge-title" id="profileBadgeName">Terminal Node Core</h5>
-            </div>
-            <div class="col-auto ms-auto d-flex flex-wrap gap-2 justify-content-end">
-                <span class="badge bg-secondary text-light fw-bolder px-3 py-2 rounded-pill kyc-clickable-badge" id="kycStatusBadge" onclick="location.href='kyc.html'" style="font-size:0.65rem;" title="Click to verify Identity">SYNCING...</span>
-                <span class="badge d-none" id="tierBadge" style="font-size:0.65rem;"></span>
-                <div class="security-guard-warning-pill bg-dark border-secondary text-secondary" id="securityStatusPill"><i class="fas fa-sync fa-spin"></i> Checking Vault...</div>
-            </div>
-        </div>
-    </div>
 
-    <div class="row g-2 mb-3">
-        <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-label">Total Volume</div><div class="stat-value" id="statTrans">0 Logs</div></div></div>
-        <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-label">Total Outflow</div><div class="stat-value" id="statSpent">₦0.00</div></div></div>
-        <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-label">Active Referrals</div><div class="stat-value" id="statRefs">0 Nodes</div></div></div>
-        <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-label">Total Earnings</div><div class="stat-value" id="statBonus" style="color: var(--gold);">₦0.00</div></div></div>
-    </div>
+            <div class="np-sidebar__divider" aria-hidden="true"></div>
 
-    <div class="balance-card">
-        <div class="row align-items-center">
-            <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
-                <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-3 mb-2">
-                    <span class="small text-white fw-bold" style="letter-spacing: 2px;">AVAILABLE LEDGER FUND</span>
-                    <button onclick="toggleBalance()" class="balance-toggle-btn" title="Toggle Balance">
-                        <i class="fas fa-eye" id="eyeIcon"></i>
-                        <span id="toggleText">Hide</span>
+            <div class="np-sidebar__group">
+                <span class="np-sidebar__group-label">Business &amp; Growth</span>
+                <a href="merchant-dashboard.html" class="np-sidebar__link">
+                    <i class="fas fa-briefcase" aria-hidden="true"></i>
+                    <span>Merchant Hub</span>
+                </a>
+                <a href="reseller.html" class="np-sidebar__link">
+                    <i class="fas fa-network-wired" aria-hidden="true"></i>
+                    <span>Reseller Network</span>
+                </a>
+                <a href="cashback.html" class="np-sidebar__link">
+                    <i class="fas fa-tags" aria-hidden="true"></i>
+                    <span>Discounts</span>
+                </a>
+                <a href="marketplace.html" class="np-sidebar__link">
+                    <i class="fas fa-store" aria-hidden="true"></i>
+                    <span>Marketplace</span>
+                </a>
+                <a href="leaderboard.html" class="np-sidebar__link">
+                    <i class="fas fa-trophy" aria-hidden="true"></i>
+                    <span>Leaderboard</span>
+                </a>
+                <a href="naterpay_ai.html" class="np-sidebar__link">
+                    <i class="fas fa-code" aria-hidden="true"></i>
+                    <span>Developer APIs</span>
+                </a>
+            </div>
+
+            <div class="np-sidebar__divider" aria-hidden="true"></div>
+
+            <div class="np-sidebar__group">
+                <span class="np-sidebar__group-label">Account &amp; Security</span>
+                <button type="button" id="notifSidebarBtn" class="np-sidebar__link np-sidebar__btn-link">
+                    <i class="fas fa-bell" aria-hidden="true"></i>
+                    <span>Notifications</span>
+                    <span class="np-count-badge" data-notif-badge hidden>0</span>
+                </button>
+                <a href="kyc.html" class="np-sidebar__link">
+                    <i class="fas fa-id-card" aria-hidden="true"></i>
+                    <span>Identity Verification</span>
+                </a>
+                <a href="security.html" class="np-sidebar__link">
+                    <i class="fas fa-shield-halved" aria-hidden="true"></i>
+                    <span>Security</span>
+                </a>
+                <a href="profile.html" class="np-sidebar__link">
+                    <i class="fas fa-user" aria-hidden="true"></i>
+                    <span>Profile</span>
+                </a>
+                <a href="referrals.html" class="np-sidebar__link">
+                    <i class="fas fa-users" aria-hidden="true"></i>
+                    <span>Referrals</span>
+                </a>
+                <a href="admin.html" id="adminSidebarLink" class="np-sidebar__link np-sidebar__link--admin" hidden>
+                    <i class="fas fa-user-shield" aria-hidden="true"></i>
+                    <span>Admin Control Panel</span>
+                </a>
+            </div>
+
+            <div class="np-sidebar__divider" aria-hidden="true"></div>
+
+            <div class="np-sidebar__group np-sidebar__group--footer">
+                <a href="support.html" class="np-sidebar__link">
+                    <i class="fas fa-headset" aria-hidden="true"></i>
+                    <span>Help &amp; Support</span>
+                </a>
+                <a href="about.html" class="np-sidebar__link np-sidebar__link--subtle">
+                    <i class="fas fa-circle-info" aria-hidden="true"></i>
+                    <span>About Ecosystem</span>
+                </a>
+                <a href="founder.html" class="np-sidebar__link np-sidebar__link--subtle">
+                    <i class="fas fa-user-tie" aria-hidden="true"></i>
+                    <span>Executive Founder</span>
+                </a>
+                <a href="policy.html" class="np-sidebar__link np-sidebar__link--subtle">
+                    <i class="fas fa-file-lines" aria-hidden="true"></i>
+                    <span>Legal &amp; Policy</span>
+                </a>
+                <a href="logout.html" class="np-sidebar__link np-sidebar__link--danger">
+                    <i class="fas fa-right-from-bracket" aria-hidden="true"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Dashboard Shell -->
+    <div class="np-dash-shell">
+        <!-- Sticky Top Header -->
+        <header class="np-topbar">
+            <div class="np-topbar__left">
+                <button
+                    type="button"
+                    id="dashboardSidebarToggle"
+                    class="np-topbar__menu-btn"
+                    aria-expanded="false"
+                    aria-controls="dashboardSidebar"
+                    aria-label="Open navigation menu"
+                >
+                    <i class="fas fa-bars" aria-hidden="true"></i>
+                </button>
+
+                <a href="dashboard.html" class="np-brand np-topbar__mobile-brand" aria-label="NATERPAY Dashboard">
+                    <img
+                        data-brand-logo
+                        src="assets/images/naterpay-mark.png"
+                        alt="NATERPAY logo"
+                        class="np-brand__mark"
+                        width="32"
+                        height="32"
+                        onerror="this.onerror=null;this.src='logopay.jpg.jpg';"
+                    >
+                    <span data-brand-text class="np-brand__text">NATER<span class="brand-accent">PAY</span></span>
+                </a>
+
+                <div class="np-topbar__greeting">
+                    <p class="np-topbar__welcome">Welcome, <span data-user-first-name>Customer</span></p>
+                    <p class="np-topbar__sub">Here's your account overview</p>
+                </div>
+            </div>
+
+            <div class="np-topbar__right">
+                <div class="np-topbar__status-pills">
+                    <a href="kyc.html" class="np-pill np-pill--neutral np-pill--clickable" data-kyc-badge title="Manage Identity Verification">Syncing...</a>
+                    <span class="np-pill np-pill--tier" data-tier-badge hidden></span>
+                    <span class="np-pill np-pill--neutral" data-security-pill>
+                        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                        <span>Checking...</span>
+                    </span>
+                </div>
+
+                <button
+                    type="button"
+                    id="notifBellBtn"
+                    class="np-icon-btn"
+                    aria-label="Open notifications"
+                    title="Notifications"
+                >
+                    <i class="fas fa-bell" aria-hidden="true"></i>
+                    <span class="np-icon-btn__badge" data-notif-badge hidden>0</span>
+                </button>
+
+                <div class="np-profile-menu">
+                    <button
+                        type="button"
+                        id="profileMenuBtn"
+                        class="np-avatar-btn"
+                        aria-expanded="false"
+                        aria-haspopup="menu"
+                        aria-controls="profileDropdown"
+                        aria-label="Open profile menu"
+                    >
+                        <span data-user-initial>N</span>
                     </button>
-                </div>
-                <div id="walletBalance" class="amount-text m-0">₦0.00</div>
-            </div>
-            <div class="col-md-6 d-flex flex-wrap gap-2">
-                <button class="btn btn-warning fw-bold py-3 rounded-pill flex-grow-1 high-priority-glow" onclick="location.href='fund.html'">
-                    <i class="fas fa-star star-badge"></i>
-                    <i class="fas fa-wallet me-1"></i> ADD FUND
-                </button>
-                <button class="btn btn-outline-warning fw-bold py-3 rounded-pill flex-grow-1" onclick="location.href='withdraw.html'">
-                    <i class="fas fa-university me-1"></i> WITHDRAW
-                </button>
-            </div>
-        </div>
-    </div>
 
-    <div class="promo-banner" id="dashboardPromoEngine" style="display: none;">
-        <div>
-            <h6 class="mb-0 fw-bold small text-white" id="promoTitle"><i class="fas fa-bolt me-1"></i> RESELLER OPPORTUNITY</h6>
-            <p class="mb-0 text-white opacity-100 fw-bold" id="promoDesc" style="font-size: 0.75rem;">Upgrade to Sub-Agent to unlock wholesale data pricing.</p>
-        </div>
-        <button class="btn btn-light btn-sm rounded-pill fw-bold px-4 py-2" id="promoBtn" onclick="location.href='reseller.html'">UPGRADE NOW</button>
-    </div>
-
-    <h5 class="ecosystem-section-title"><i class="fas fa-plug"></i> Bills & Utilities</h5>
-    <div class="row g-2" id="gridUtilities">
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="data.html" class="service-link high-priority-glow" onclick="triggerLoad(this)">
-                <i class="fas fa-star star-badge"></i>
-                <i class="fas fa-wifi main-icon"></i><span>Data Top-Up</span>
-            </a>
-        </div>
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="airtime.html" class="service-link" onclick="triggerLoad(this)"><i class="fas fa-phone main-icon"></i><span>Airtime Recharge</span></a>
-        </div>
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="power.html" class="service-link high-priority-glow" onclick="triggerLoad(this)">
-                <i class="fas fa-star star-badge"></i>
-                <i class="fas fa-bolt main-icon"></i><span>Power Utility</span>
-            </a>
-        </div>
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="cable.html" class="service-link" onclick="triggerLoad(this)"><i class="fas fa-satellite-dish main-icon"></i><span>TV Subscriptions</span></a>
-        </div>
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="exams.html" class="service-link" onclick="triggerLoad(this)"><i class="fas fa-graduation-cap main-icon"></i><span>Education Pins</span></a>
-        </div>
-    </div>
-
-    <h5 class="ecosystem-section-title"><i class="fas fa-globe"></i> Internet & Global</h5>
-    <div class="row g-2" id="gridGlobal">
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="best-value-data.html" class="service-link high-priority-glow" onclick="triggerLoad(this)">
-                <i class="fas fa-star star-badge"></i>
-                <i class="fas fa-fire main-icon" style="color: #ff4d4d;"></i><span>GLO Best Value</span>
-            </a>
-        </div>
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="international.html" class="service-link high-priority-glow" onclick="triggerLoad(this)">
-                <i class="fas fa-star star-badge"></i>
-                <i class="fas fa-globe-africa main-icon text-info"></i><span>Global Airtime</span>
-            </a>
-        </div>
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="spectranet.html" class="service-link" onclick="triggerLoad(this)">
-                <i class="fas fa-satellite main-icon text-danger"></i><span>Spectranet 4G</span>
-            </a>
-        </div>
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="smile.html" class="service-link" onclick="triggerLoad(this)">
-                <i class="fas fa-signal main-icon text-warning"></i><span>Smile Network</span>
-            </a>
-        </div>
-    </div>
-
-    <h5 class="ecosystem-section-title"><i class="fas fa-store"></i> Merchant & Business</h5>
-    <div class="row g-2" id="gridBusiness">
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="merchant-dashboard.html" class="service-link" onclick="triggerLoad(this)"><i class="fas fa-chart-line main-icon"></i><span>Biz Analytics</span></a>
-        </div>
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="reseller.html" class="service-link high-priority-glow" onclick="triggerLoad(this)">
-                <i class="fas fa-star star-badge"></i>
-                <i class="fas fa-network-wired main-icon"></i><span>Reseller Network</span>
-            </a>
-        </div>
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="payment-links.html" class="service-link high-priority-glow" onclick="triggerLoad(this)">
-                <i class="fas fa-star star-badge"></i>
-                <i class="fas fa-box-open main-icon"></i><span>Sell Products</span>
-            </a>
-        </div>
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="invoices.html" class="service-link" onclick="triggerLoad(this)"><i class="fas fa-file-invoice-dollar main-icon"></i><span>Smart Invoicing</span></a>
-        </div>
-    </div>
-
-    <h5 class="ecosystem-section-title"><i class="fas fa-rocket"></i> Rewards & Growth</h5>
-    <div class="row g-2" id="gridGrowth">
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="cashback.html" class="service-link" onclick="triggerLoad(this)">
-                <i class="fas fa-piggy-bank main-icon"></i><span>Discounts Vault</span>
-            </a>
-        </div>
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="tasks.html" class="service-link high-priority-glow" onclick="triggerLoad(this)">
-                <i class="fas fa-star star-badge"></i>
-                <i class="fas fa-tasks main-icon"></i><span>Task Rewards</span>
-            </a>
-        </div>
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="ads.html" class="service-link" onclick="triggerLoad(this)"><i class="fas fa-bullhorn main-icon"></i><span>Launch Campaigns</span></a>
-        </div>
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="marketplace.html" class="service-link" onclick="triggerLoad(this)"><i class="fas fa-store-alt main-icon"></i><span>Global Store</span></a>
-        </div>
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="leaderboard.html" class="service-link" onclick="triggerLoad(this)"><i class="fas fa-trophy main-icon"></i><span>Top Earners</span></a>
-        </div>
-    </div>
-
-    <h5 class="ecosystem-section-title"><i class="fas fa-user-shield"></i> Security & Profile</h5>
-    <div class="row g-2" id="gridSecurity">
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="#" class="service-link" onclick="updateNotificationUI(); return false;" style="position: relative;">
-                <span class="position-absolute badge rounded-pill bg-danger" id="unreadBadge" style="display: none; top: 15px; right: 15px; font-size: 0.65rem; z-index: 5;">0</span>
-                <i class="fas fa-bell text-warning main-icon"></i><span>System Alerts</span>
-            </a>
-        </div>
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="kyc.html" class="service-link high-priority-glow" onclick="triggerLoad(this)">
-                <i class="fas fa-star star-badge"></i>
-                <i class="fas fa-id-badge text-warning main-icon"></i><span>Verify Identity</span>
-            </a>
-        </div>
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="security.html" class="service-link" onclick="triggerLoad(this)"><i class="fas fa-lock main-icon"></i><span>Vault Security</span></a>
-        </div>
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="profile.html" class="service-link" onclick="triggerLoad(this)"><i class="fas fa-user-edit main-icon"></i><span>Account Profile</span></a>
-        </div>
-        <div class="col-4 col-md-2 service-wrapper-node">
-            <a href="referrals.html" class="service-link" onclick="triggerLoad(this)"><i class="fas fa-users main-icon"></i><span>Referral Tree</span></a>
-        </div>
-    </div>
-
-    <div class="transaction-box">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h5 class="text-white fw-bold m-0"><i class="fas fa-history me-2 text-warning"></i> Audit Ledger Logs</h5>
-            <a href="transactions.html" class="btn btn-sm btn-outline-secondary rounded-pill">View All</a>
-        </div>
-        <div id="txBody">
-            <div class="text-center py-5 opacity-50"><i class="fas fa-spinner fa-spin me-2"></i> Fetching live transactions...</div>
-        </div>
-    </div>
-</div>
-
-<footer>
-    <div class="text-center">
-        <div class="brand-text mb-3" style="align-items: center;">
-            <span class="site-part-1" style="font-size: 1.2rem;">NATER</span>
-            <span class="site-part-2" style="font-size: 0.8rem;">PAY</span>
-        </div>
-        
-        <p class="text-muted small fw-bold mb-4">Connect with us for updates, tech tutorials, and 24/7 support.</p>
-        
-        <div class="footer-links mb-4">
-            <a href="about.html">About Ecosystem</a>
-            <span class="footer-links-divider">|</span>
-            <a href="founder.html" style="color: var(--gold);">Executive Founder</a>
-            <span class="footer-links-divider">|</span>
-            <a href="policy.html">Legal & Policy Terms</a>
-            <span class="footer-links-divider">|</span>
-            <a href="status.html">System Status</a>
-        </div>
-        
-        <div class="d-flex justify-content-center gap-3 mb-4">
-            <a href="https://facebook.com/natergracecode" target="_blank" class="btn btn-dark border border-secondary rounded-circle" style="width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; transition: 0.3s;" onmouseover="this.style.borderColor='var(--gold)'; this.style.color='var(--gold)';" onmouseout="this.style.borderColor='#6c757d'; this.style.color='white';">
-                <i class="fab fa-facebook-f fs-5"></i>
-            </a>
-            <a href="https://instagram.com/natergracecode" target="_blank" class="btn btn-dark border border-secondary rounded-circle" style="width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; transition: 0.3s;" onmouseover="this.style.borderColor='var(--gold)'; this.style.color='var(--gold)';" onmouseout="this.style.borderColor='#6c757d'; this.style.color='white';">
-                <i class="fab fa-instagram fs-5"></i>
-            </a>
-            <a href="https://tiktok.com/@natergracecode" target="_blank" class="btn btn-dark border border-secondary rounded-circle" style="width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; transition: 0.3s;" onmouseover="this.style.borderColor='var(--gold)'; this.style.color='var(--gold)';" onmouseout="this.style.borderColor='#6c757d'; this.style.color='white';">
-                <i class="fab fa-tiktok fs-5"></i>
-            </a>
-            <a href="https://youtube.com/@natergracecode" target="_blank" class="btn btn-dark border border-secondary rounded-circle" style="width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; transition: 0.3s;" onmouseover="this.style.borderColor='var(--gold)'; this.style.color='var(--gold)';" onmouseout="this.style.borderColor='#6c757d'; this.style.color='white';">
-                <i class="fab fa-youtube fs-5"></i>
-            </a>
-        </div>
-        
-        <p class="footer-compliance-tag m-0">v3.0 SECURED BY NATER-PAY INFRASTRUCTURES PROTOCOL</p>
-        <p class="small text-secondary fw-bold mt-2 pb-2 m-0">© 2026 NATER-PAY. All rights reserved.</p>
-    </div>
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    let stars = [];
-    let socketConnectionLink = null;
-    let unreadNotifications = [];
-    let isBalanceHidden = localStorage.getItem('hide_balance') === 'true';
-    let rawBalanceNumber = 0;
-
-    const platformCommissionRates = { 
-        airtime: 0.03, data: 0.03, cable: 0.015, electricity: 0.015, 
-        betting: 0.01, insurance: 0.015, sms: 0.01, education: 0 
-    };
-
-    function toggleBalance() {
-        isBalanceHidden = !isBalanceHidden;
-        localStorage.setItem('hide_balance', isBalanceHidden);
-        updateBalanceDisplay();
-    }
-
-    function updateBalanceDisplay() {
-        const balanceElement = document.getElementById('walletBalance');
-        const eyeIcon = document.getElementById('eyeIcon');
-        const toggleText = document.getElementById('toggleText');
-        
-        if(isBalanceHidden) {
-            balanceElement.innerText = '****';
-            eyeIcon.classList.remove('fa-eye');
-            eyeIcon.classList.add('fa-eye-slash');
-            toggleText.innerText = 'Show';
-        } else {
-            balanceElement.innerText = '₦' + Number(rawBalanceNumber).toLocaleString(undefined, {minimumFractionDigits: 2});
-            eyeIcon.classList.remove('fa-eye-slash');
-            eyeIcon.classList.add('fa-eye');
-            toggleText.innerText = 'Hide';
-        }
-    }
-
-    async function shareReceipt(type, desc, amount, date, status) {
-        Swal.fire({
-            title: 'Generating Receipt...',
-            text: 'Please wait while we prepare your document.',
-            allowOutsideClick: false,
-            didOpen: () => Swal.showLoading(),
-            background: '#111', color: '#fff'
-        });
-
-        const colorStat = status === 'success' ? '#2eb82e' : '#d32f2f';
-        const formattedDate = new Date(date).toLocaleString();
-
-        const container = document.createElement('div');
-        container.style.position = 'absolute';
-        container.style.left = '-9999px';
-        container.style.top = '-9999px';
-        container.style.width = '350px'; 
-        container.style.background = '#111';
-        container.style.color = '#fff';
-        container.style.fontFamily = "'Montserrat', sans-serif";
-        
-        container.innerHTML = `
-            <div style="background: #111; border: 2px solid #d4af37; border-radius: 12px; padding: 25px; text-align: left; position: relative; overflow: hidden; box-shadow: inset 0 0 20px rgba(0,0,0,0.8);">
-                <div style="text-align: center; border-bottom: 2px dashed #333; padding-bottom: 15px; margin-bottom: 20px;">
-                    <h4 style="font-family: 'Cinzel', serif; color: #d4af37; font-weight: 900; margin:0; letter-spacing: 2px; font-size: 1.8rem;">NATER<span style="color:#d32f2f;">PAY</span></h4>
-                    <small style="color: #888; font-size: 0.85rem; letter-spacing: 1px;">OFFICIAL RECEIPT</small>
-                </div>
-                <div style="margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
-                    <span style="color:#888; font-size: 0.95rem; font-weight: 600;">Amount</span>
-                    <span style="color:#d4af37; font-weight: 900; font-family: 'Cinzel', serif; font-size: 1.4rem;">₦${amount}</span>
-                </div>
-                <div style="margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
-                    <span style="color:#888; font-size: 0.95rem; font-weight: 600;">Service</span>
-                    <span style="font-weight: 800; font-size: 0.95rem; text-transform: uppercase;">${type.replace('_', ' ')}</span>
-                </div>
-                <div style="margin-bottom: 15px; display: flex; justify-content: space-between; align-items: flex-start;">
-                    <span style="color:#888; font-size: 0.95rem; font-weight: 600;">Detail</span>
-                    <span style="font-weight: 700; font-size: 0.95rem; text-align: right; max-width: 65%; line-height: 1.3;">${desc}</span>
-                </div>
-                <div style="margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
-                    <span style="color:#888; font-size: 0.95rem; font-weight: 600;">Status</span>
-                    <span style="font-weight: 900; font-size: 0.95rem; text-transform: uppercase; color: ${colorStat}; background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 4px;">${status}</span>
-                </div>
-                <div style="margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center;">
-                    <span style="color:#888; font-size: 0.95rem; font-weight: 600;">Date</span>
-                    <span style="font-weight: 700; font-size: 0.95rem;">${formattedDate}</span>
-                </div>
-                <div style="text-align: center; border-top: 2px dashed #333; padding-top: 15px; font-size: 0.75rem; color: #555; font-weight: 900; letter-spacing: 1.5px;">
-                    SECURED BY NATER-PAY INFRASTRUCTURE
-                </div>
-            </div>
-        `;
-        
-        document.body.appendChild(container);
-
-        try {
-            await new Promise(resolve => setTimeout(resolve, 200));
-
-            const canvas = await html2canvas(container, { backgroundColor: '#111', scale: 2, useCORS: true, logging: false });
-            const dataUrl = canvas.toDataURL('image/png');
-            
-            document.body.removeChild(container);
-            
-            Swal.fire({
-                title: 'Transaction Receipt',
-                imageUrl: dataUrl,
-                imageWidth: 300,
-                imageAlt: 'Receipt Preview',
-                background: '#111',
-                color: '#fff',
-                showCancelButton: true,
-                confirmButtonText: '<i class="fas fa-share-alt me-1"></i> Share',
-                cancelButtonText: '<i class="fas fa-download me-1"></i> Download',
-                confirmButtonColor: '#d4af37',
-                cancelButtonColor: '#444',
-                customClass: { confirmButton: 'text-dark fw-bold px-4 py-2 rounded-pill', cancelButton: 'text-white fw-bold px-4 py-2 rounded-pill' }
-            }).then(async (result) => {
-                const res = await fetch(dataUrl);
-                const blob = await res.blob();
-                const file = new File([blob], "naterpay-receipt.png", { type: 'image/png' });
-
-                if (result.isConfirmed) {
-                    if (navigator.share && navigator.canShare({ files: [file] })) {
-                        await navigator.share({ title: 'NATER-PAY Receipt', files: [file] });
-                    } else {
-                        triggerDownload(dataUrl);
-                        Swal.fire({ icon: 'success', title: 'Downloaded', text: 'Receipt saved to device (Sharing not supported here).', background: '#111', color: '#fff', confirmButtonColor: '#d4af37' });
-                    }
-                } else if (result.dismiss === Swal.DismissReason.cancel) {
-                    triggerDownload(dataUrl);
-                }
-            });
-
-        } catch (err) {
-            if (document.body.contains(container)) document.body.removeChild(container);
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Could not generate image right now.', background: '#111', color: '#fff', confirmButtonColor: '#d4af37' });
-        }
-    }
-
-    function triggerDownload(dataUrl) {
-        const link = document.createElement('a');
-        link.download = 'naterpay-receipt.png';
-        link.href = dataUrl;
-        link.click();
-    }
-
-    async function verifyReturnedPayment(reference) {
-        const authToken = localStorage.getItem("naterpay_token");
-        if (!authToken) return;
-
-        Swal.fire({
-            title: 'Verifying Transaction...',
-            html: 'Please wait while we sync with the banking gateway.',
-            allowOutsideClick: false,
-            didOpen: () => Swal.showLoading(),
-            background: '#111', color: '#fff'
-        });
-
-        try {
-            const res = await fetch('/api/wallet/verify', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
-                body: JSON.stringify({ reference })
-            });
-            const data = await res.json();
-
-            window.history.replaceState({}, document.title, window.location.pathname);
-
-            if (data.success) {
-                Swal.fire({ icon: 'success', title: 'Payment Successful!', text: 'Your wallet has been credited.', confirmButtonColor: '#d4af37', background: '#111', color: '#fff' });
-                syncDashboardData(); 
-            } else {
-                Swal.fire({ icon: 'error', title: 'Payment Failed', text: data.message || 'Transaction was abandoned or failed.', confirmButtonColor: '#d32f2f', background: '#111', color: '#fff' });
-            }
-        } catch (error) {
-            Swal.fire({ icon: 'warning', title: 'Pending Sync', text: 'Could not verify instantly. The system will auto-reconcile shortly.', confirmButtonColor: '#d4af37', background: '#111', color: '#fff' });
-        }
-    }
-
-    function triggerLoad(element) {
-        element.classList.add('loading');
-        const icon = element.querySelector('i.main-icon');
-        if(icon) icon.className = 'fas fa-check-circle main-icon';
-    }
-    
-    function initStars() {
-        const c = document.getElementById('starCanvas');
-        if(!c) return;
-        c.width = window.innerWidth; c.height = window.innerHeight;
-        stars = [];
-        for(let i = 0; i < 150; i++) {
-            stars.push({ x: Math.random() * c.width, y: Math.random() * c.height, s: Math.random() * 2 + 1.5, v: Math.random() * 0.5 + 0.1, o: Math.random() });
-        }
-    }
-
-    function animate() {
-        const c = document.getElementById('starCanvas');
-        if(!c) return;
-        const ctx = c.getContext('2d');
-        ctx.clearRect(0, 0, c.width, c.height);
-        stars.forEach(s => {
-            ctx.globalAlpha = s.o; ctx.fillStyle = "white"; ctx.shadowBlur = 8; ctx.shadowColor = "white";
-            ctx.beginPath(); ctx.arc(s.x, s.y, s.s, 0, Math.PI * 2); ctx.fill();
-            ctx.shadowBlur = 0; s.y += s.v; if(s.y > c.height) s.y = -5;
-        });
-        requestAnimationFrame(animate);
-    }
-
-    /* -----------------------------------------------------
-       [FIX] PERFECTED NOTIFICATION ENGINE LOGIC
-       ----------------------------------------------------- */
-
-    async function loadNotifications() {
-        const authToken = localStorage.getItem("naterpay_token");
-        if (!authToken) return;
-
-        try {
-            const res = await fetch('/api/notifications', { headers: { 'Authorization': `Bearer ${authToken}` } });
-            const data = await res.json();
-
-            if (data.success && data.notifications) {
-                const dismissedRaw = localStorage.getItem(`dismissed_notifs_${authToken.substring(0,20)}`);
-                let dismissedArray = [];
-                if (dismissedRaw) {
-                    try { dismissedArray = JSON.parse(dismissedRaw); } catch(e){}
-                }
-
-                const dbUnread = data.notifications.filter(n => !n.isRead && !dismissedArray.includes(n._id));
-                
-                dbUnread.forEach(dbN => {
-                    if (!unreadNotifications.some(n => n._id === dbN._id)) {
-                        unreadNotifications.push({
-                            _id: dbN._id,
-                            title: dbN.title || dbN.subject || null,
-                            message: dbN.message || dbN.body || "",
-                            image: dbN.image || dbN.imageUrl || dbN.icon || (dbN.metadata && dbN.metadata.image) || null,
-                            isRead: false,
-                            isGlobal: dbN.isGlobal || false
-                        });
-                    }
-                });
-                
-                updateNotificationUI();
-            }
-        } catch (e) {
-            console.warn("Failed to fetch notification history.");
-        }
-    }
-
-    function updateNotificationUI() {
-        const badge = document.getElementById('unreadBadge');
-        if (unreadNotifications.length > 0) {
-            badge.style.display = 'block';
-            badge.innerText = unreadNotifications.length;
-            
-            const notifCard = document.getElementById('opayNotifCard');
-            if (notifCard.style.display === 'none' || notifCard.style.display === '') {
-                showNextNotification(); 
-            }
-        } else {
-            badge.style.display = 'none';
-            document.getElementById('opayNotifCard').style.display = 'none';
-        }
-    }
-
-    function showNextNotification() {
-        if (unreadNotifications.length === 0) {
-            document.getElementById('opayNotifCard').style.display = 'none';
-            return;
-        }
-
-        const notif = unreadNotifications[0];
-        const cardContainer = document.getElementById('opayNotifCard');
-        
-        const globalIndicator = notif.isGlobal 
-            ? `<span class="badge-indicator-global"><i class="fas fa-globe-americas me-1"></i> GLOBAL</span>` 
-            : `<span class="badge-indicator-personal"><i class="fas fa-shield-alt me-1"></i> PERSONAL</span>`;
-
-        let bodyHtml = '';
-
-        if (notif.image) {
-            bodyHtml = `
-                <div class="notif-dynamic-title-area">
-                    <h4 class="notif-uploaded-title">${notif.title || ''}</h4>
-                </div>
-                <div class="notif-img-wrapper">
-                    <img src="${notif.image}" alt="Notification Image" class="notif-img">
-                </div>
-                <div class="notif-action-area">
-                    <button class="notif-btn" onclick="markReadAndNext('${notif._id}')">ACKNOWLEDGE & CLOSE</button>
-                </div>
-            `;
-        } else {
-            bodyHtml = `
-                <div class="notif-text-wrapper">
-                    <i class="fas fa-envelope-open-text notif-text-icon"></i>
-                    <h4 class="notif-uploaded-title-text">${notif.title || ''}</h4>
-                    <p class="notif-text-content">${notif.message}</p>
-                </div>
-                <div class="notif-action-area">
-                    <button class="notif-btn" onclick="markReadAndNext('${notif._id}')">ACKNOWLEDGE & CLOSE</button>
-                </div>
-            `;
-        }
-
-        cardContainer.innerHTML = `
-            <div class="notif-modal-wrapper">
-                <div class="notif-modal-content">
-                    <div class="notif-header-brand">
-                        <div class="static-identity-header">
-                            <i class="fas fa-bullhorn text-warning mt-1"></i> 
-                            <span>NATER-PAY ANNOUNCEMENT</span>
+                    <div id="profileDropdown" class="np-dropdown" role="menu" aria-hidden="true">
+                        <div class="np-dropdown__head">
+                            <p class="np-dropdown__name" data-user-full-name>Loading account...</p>
+                            <p class="np-dropdown__meta">NATERPAY Customer Account</p>
                         </div>
-                        <div class="notif-badge-container">
-                            ${globalIndicator}
+                        <div id="adminMenuWrapper" hidden>
+                            <a href="admin.html" class="np-dropdown__item np-dropdown__item--accent" role="menuitem">
+                                <i class="fas fa-user-shield" aria-hidden="true"></i>
+                                <span>Admin Control Panel</span>
+                            </a>
+                            <div class="np-dropdown__divider"></div>
                         </div>
-                    </div>
-                    <div class="notif-main-body">
-                        ${bodyHtml}
+                        <a href="kyc.html" class="np-dropdown__item" role="menuitem">
+                            <i class="fas fa-id-card" aria-hidden="true"></i>
+                            <span>Identity Verification (KYC)</span>
+                        </a>
+                        <a href="profile.html" class="np-dropdown__item" role="menuitem">
+                            <i class="fas fa-user" aria-hidden="true"></i>
+                            <span>Profile Settings</span>
+                        </a>
+                        <a href="security.html" class="np-dropdown__item" role="menuitem">
+                            <i class="fas fa-lock" aria-hidden="true"></i>
+                            <span>Security &amp; Pins</span>
+                        </a>
+                        <a href="referrals.html" class="np-dropdown__item" role="menuitem">
+                            <i class="fas fa-users" aria-hidden="true"></i>
+                            <span>Referral Network</span>
+                        </a>
+                        <div class="np-dropdown__divider"></div>
+                        <a href="logout.html" class="np-dropdown__item np-dropdown__item--danger" role="menuitem">
+                            <i class="fas fa-right-from-bracket" aria-hidden="true"></i>
+                            <span>Sign Out</span>
+                        </a>
                     </div>
                 </div>
-                <div class="notif-close-bottom" onclick="closeNotificationCard()"><i class="fas fa-times"></i></div>
             </div>
-        `;
-        cardContainer.style.display = 'flex'; 
-    }
+        </header>
 
-    function closeNotificationCard() {
-        document.getElementById('opayNotifCard').style.display = 'none';
-    }
+        <!-- Main Workspace Content -->
+        <main id="dashboardMain" class="np-dash-main">
+            <div class="np-dash-container">
+                <!-- Mobile / Tablet Greeting & Status Pills -->
+                <section class="np-mobile-welcome" aria-label="Account summary header">
+                    <h1 class="np-mobile-welcome__title">Welcome, <span data-user-first-name>Customer</span></h1>
+                    <p class="np-mobile-welcome__sub">Here's your account overview</p>
+                    <div class="np-mobile-welcome__pills">
+                        <a href="kyc.html" class="np-pill np-pill--neutral np-pill--clickable" data-kyc-badge title="Manage Identity Verification">Syncing...</a>
+                        <span class="np-pill np-pill--tier" data-tier-badge hidden></span>
+                        <span class="np-pill np-pill--neutral" data-security-pill>
+                            <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                            <span>Checking...</span>
+                        </span>
+                    </div>
+                </section>
 
-    async function markReadAndNext(id) {
-        const authToken = localStorage.getItem("naterpay_token");
-        document.getElementById('opayNotifCard').style.display = 'none';
+                <!-- Compact Desktop Brand Banner (Matches Design Reference) -->
+                <section class="np-dash-hero" aria-label="Wallet overview banner">
+                    <div class="np-dash-hero__copy">
+                        <h2 class="np-dash-hero__title">Your Wallet, Your <span>Control</span></h2>
+                        <p class="np-dash-hero__desc">Fast. Secure. Reliable.</p>
+                        <span class="np-dash-hero__rule" aria-hidden="true"></span>
+                    </div>
+                    <div class="np-dash-hero__graphic" aria-hidden="true">
+                        <span class="np-hero-float np-hero-float--1"><i class="fas fa-mobile-screen-button"></i></span>
+                        <span class="np-hero-float np-hero-float--2"><i class="fas fa-bolt"></i></span>
+                        <div class="np-hero-wallet-badge">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <span class="np-hero-float np-hero-float--3"><i class="fas fa-tv"></i></span>
+                        <span class="np-hero-float np-hero-float--4"><i class="fas fa-globe"></i></span>
+                    </div>
+                </section>
 
-        const notifToMark = unreadNotifications.find(n => n._id === id);
+                <!-- Account Statistics Row -->
+                <section class="np-stats-grid" aria-label="Account statistics">
+                    <article class="np-stat-card">
+                        <div class="np-stat-card__icon np-stat-card__icon--blue" aria-hidden="true">
+                            <i class="fas fa-arrow-right-arrow-left"></i>
+                        </div>
+                        <div class="np-stat-card__body">
+                            <span class="np-stat-card__label">Total Transactions</span>
+                            <strong class="np-stat-card__value" id="statTrans">0</strong>
+                        </div>
+                    </article>
 
-        if (notifToMark) {
-            if (notifToMark.isGlobal) {
-                const storageKey = `dismissed_notifs_${authToken.substring(0,20)}`;
-                let dismissedArray = [];
-                try {
-                    const existing = localStorage.getItem(storageKey);
-                    if (existing) dismissedArray = JSON.parse(existing);
-                } catch(e){}
-                
-                if (!dismissedArray.includes(id)) {
-                    dismissedArray.push(id);
-                    localStorage.setItem(storageKey, JSON.stringify(dismissedArray));
-                }
-            } else if (id && !id.toString().startsWith('live_')) {
-                fetch(`/api/notifications/${id}/read`, { 
-                    method: 'PUT', headers: { 'Authorization': `Bearer ${authToken}` } 
-                }).catch(e => console.warn(e));
-            }
-        }
+                    <article class="np-stat-card">
+                        <div class="np-stat-card__icon np-stat-card__icon--green" aria-hidden="true">
+                            <i class="fas fa-coins"></i>
+                        </div>
+                        <div class="np-stat-card__body">
+                            <span class="np-stat-card__label">Total Outflow</span>
+                            <strong class="np-stat-card__value" id="statSpent">₦0.00</strong>
+                        </div>
+                    </article>
 
-        unreadNotifications = unreadNotifications.filter(n => n._id !== id);
-        
-        setTimeout(() => {
-            updateNotificationUI();
-        }, 400); 
-    }
+                    <article class="np-stat-card">
+                        <div class="np-stat-card__icon np-stat-card__icon--navy" aria-hidden="true">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="np-stat-card__body">
+                            <span class="np-stat-card__label">Active Referrals</span>
+                            <strong class="np-stat-card__value" id="statRefs">0</strong>
+                        </div>
+                    </article>
 
-    /* ------------------------------------------------------------------------- */
+                    <article class="np-stat-card">
+                        <div class="np-stat-card__icon np-stat-card__icon--amber" aria-hidden="true">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <div class="np-stat-card__body">
+                            <span class="np-stat-card__label">Total Earnings</span>
+                            <strong class="np-stat-card__value" id="statBonus">₦0.00</strong>
+                        </div>
+                    </article>
+                </section>
 
-    async function checkPendingFunding() {
-        const pendingRef = localStorage.getItem('pending_funding_ref');
-        if (pendingRef) {
-            const authToken = localStorage.getItem("naterpay_token");
-            Swal.fire({ title: 'Verifying Payment...', text: 'Please wait...', allowOutsideClick: false, didOpen: () => Swal.showLoading(), background: '#0a0a0a', color: '#fff' });
-
-            try {
-                const res = await fetch('/api/wallet/verify', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
-                    body: JSON.stringify({ reference: pendingRef })
-                });
-
-                const data = await res.json();
-                localStorage.removeItem('pending_funding_ref');
-
-                if (data.success) {
-                    Swal.fire({ icon: 'success', title: 'Wallet Funded!', text: 'Your balance has been updated.', confirmButtonColor: '#FFD700', background: '#0a0a0a', color: '#fff' }).then(() => syncDashboardData());
-                } else if (data.message === 'Wallet already credited') {
-                     syncDashboardData(); Swal.close();
-                } else {
-                    Swal.fire({ icon: 'error', title: 'Verification Failed', text: data.message, confirmButtonColor: '#d32f2f', background: '#0a0a0a', color: '#fff' });
-                }
-            } catch (error) {
-                localStorage.removeItem('pending_funding_ref');
-                Swal.fire({ icon: 'error', title: 'Network Error', text: 'Could not connect.', confirmButtonColor: '#d32f2f', background: '#0a0a0a', color: '#fff' });
-            }
-        }
-    }
-
-    async function syncDashboardData() {
-        const authToken = localStorage.getItem("naterpay_token");
-        if(!authToken) { window.location.href = '/index.html'; return; }
-
-        try {
-            await fetch('/api/wallet/check-pending', {
-                headers: { 'Authorization': `Bearer ${authToken}` }
-            });
-            const res = await fetch('/api/user/dashboard-data', { headers: { 'Authorization': `Bearer ${authToken}` } });
-            const data = await res.json();
-
-            if(data.success) {
-                
-                // --- ONESIGNAL USER LINKING ADDED HERE ---
-                if (window.OneSignalDeferred) {
-                    OneSignalDeferred.push(function(OneSignal) {
-                        const exactUserId = data.userId || data.user?._id || data._id; 
-                        if (exactUserId) {
-                            OneSignal.login(exactUserId);
-                        }
-                    });
-                }
-                // -----------------------------------------
-
-                document.getElementById('profileBadgeName').innerText = data.userFullName || "Verified Terminal Operator";
-                const userRole = (data.userRole || 'user').toLowerCase();
-                const roleMultiplier = (userRole === 'vip' || userRole === 'admin' || userRole === 'superadmin') ? 0.35 : (userRole === 'reseller' || userRole === 'agent') ? 0.20 : 0.05;
-                const vtuTypes = Object.keys(platformCommissionRates);
-                
-                try {
-                    const kycRes = await fetch('/api/kyc', { headers: { 'Authorization': `Bearer ${authToken}` } });
-                    const kycData = await kycRes.json();
-                    const kycBadge = document.getElementById('kycStatusBadge'); 
-
-                    if (kycData.success && kycData.kyc) {
-                        const level = kycData.kyc.currentLevel;
-                        const status = kycData.kyc.status;
-
-                        if (level === 0 || !status) {
-                            kycBadge.innerText = 'UNVERIFIED';
-                            kycBadge.className = 'badge bg-danger text-white fw-bolder px-3 py-2 rounded-pill kyc-clickable-badge'; 
-                        } else if (status === 'under_review' || status === 'pending') {
-                            kycBadge.innerText = 'KYC PENDING';
-                            kycBadge.className = 'badge bg-warning text-dark fw-bolder px-3 py-2 rounded-pill kyc-clickable-badge'; 
-                        } else if (status === 'rejected') {
-                            kycBadge.innerText = 'KYC REJECTED';
-                            kycBadge.className = 'badge bg-danger text-white fw-bolder px-3 py-2 rounded-pill kyc-clickable-badge';
-                        } else if (status === 'approved') {
-                            if (level === 1) {
-                                kycBadge.innerText = 'TIER 1 ACTIVE';
-                                kycBadge.className = 'badge bg-success text-white fw-bolder px-3 py-2 rounded-pill kyc-clickable-badge'; 
-                            } else if (level === 2) {
-                                kycBadge.innerText = 'TIER 2 ACTIVE';
-                                kycBadge.className = 'badge bg-primary text-white fw-bolder px-3 py-2 rounded-pill kyc-clickable-badge'; 
-                            } else if (level === 3) {
-                                kycBadge.innerText = 'MAX TIER (PRO)';
-                                kycBadge.className = 'badge text-dark fw-bolder px-3 py-2 rounded-pill kyc-clickable-badge';
-                                kycBadge.style.backgroundColor = '#d4af37'; 
-                            }
-                        }
-                    }
-                } catch (e) {
-                    console.warn("KYC badge sync failed.");
-                }
-
-                const tierBadge = document.getElementById('tierBadge');
-                const promoBanner = document.getElementById('dashboardPromoEngine');
-                const promoTitle = document.getElementById('promoTitle');
-                const promoDesc = document.getElementById('promoDesc');
-                const promoBtn = document.getElementById('promoBtn');
-
-                if (userRole === 'admin' || userRole === 'superadmin' || userRole === 'vip') {
-                    tierBadge.classList.remove('d-none');
-                    tierBadge.className = "badge bg-warning text-dark fw-bolder px-3 py-2 rounded-pill";
-                    let badgeText = 'VIP PARTNER';
-                    if (userRole === 'superadmin') badgeText = 'ROOT ADMIN';
-                    else if (userRole === 'admin') badgeText = 'SYSTEM ADMIN';
-                    
-                    tierBadge.innerHTML = `<i class="fas fa-crown me-1"></i> ${badgeText}`;
-                    if(promoBanner) promoBanner.style.display = 'none';
-                    
-                } else if (userRole === 'reseller' || userRole === 'agent') {
-                    tierBadge.classList.remove('d-none');
-                    tierBadge.className = "badge bg-primary text-white fw-bolder px-3 py-2 rounded-pill";
-                    tierBadge.style.border = "1px solid #4da6ff";
-                    tierBadge.style.boxShadow = "0 0 10px rgba(77, 166, 255, 0.3)";
-                    tierBadge.innerHTML = '<i class="fas fa-medal me-1"></i> VERIFIED RESELLER';
-                    
-                    if(promoBanner) {
-                        promoBanner.style.display = 'flex';
-                        promoBanner.style.background = 'linear-gradient(90deg, #4b0082, #1a0033)'; 
-                        promoTitle.innerHTML = '<i class="fas fa-crown me-1 text-warning"></i> VIP UPGRADE';
-                        promoDesc.innerText = 'Upgrade to VIP Partner for maximum wholesale discounts and API access.';
-                        promoBtn.innerText = 'BECOME VIP';
-                        promoBtn.className = "btn btn-warning btn-sm rounded-pill fw-bold px-4 py-2 text-dark";
-                    }
-                } else {
-                    tierBadge.classList.add('d-none');
-                    if(promoBanner) {
-                        promoBanner.style.display = 'flex';
-                        promoBanner.style.background = 'linear-gradient(90deg, #d32f2f, #8b0000)'; 
-                        promoTitle.innerHTML = '<i class="fas fa-bolt me-1"></i> RESELLER OPPORTUNITY';
-                        promoDesc.innerText = 'Upgrade to Sub-Agent to unlock wholesale data pricing.';
-                        promoBtn.innerText = 'UPGRADE NOW';
-                        promoBtn.className = "btn btn-light btn-sm rounded-pill fw-bold px-4 py-2";
-                    }
-                }
-
-                const secPill = document.getElementById('securityStatusPill');
-                if(data.isSecured !== false) { 
-                    secPill.className = "security-guard-warning-pill bg-success bg-opacity-10 border-success text-success";
-                    secPill.innerHTML = '<i class="fas fa-shield-check"></i> Vault Secured';
-                } else {
-                    secPill.className = "security-guard-warning-pill bg-danger bg-opacity-10 border-danger text-danger";
-                    secPill.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Security Alert';
-                }
-
-                if (userRole === 'admin' || userRole === 'superadmin') {
-                    document.getElementById('adminMenuWrapper').style.display = 'block';
-                    document.getElementById('adminDivider').style.display = 'block';
-                }
-
-                rawBalanceNumber = data.balance?.$numberDecimal || data.balance || 0;
-                updateBalanceDisplay();
-                
-                const safeSpent = data.totalSpent?.$numberDecimal || data.totalSpent || 0;
-                document.getElementById('statTrans').innerText = `${data.totalLogs || 0} Logs`;
-                document.getElementById('statSpent').innerText = '₦' + Number(safeSpent).toLocaleString();
-                
-                let totalDiscountsEarned = 0;
-                let totalTaskRewards = 0; 
-                
-                if (data.recentTransactions && data.recentTransactions.length > 0) {
-                    data.recentTransactions.forEach(tx => {
-                        const payableAmount = Number(tx.amount?.$numberDecimal || tx.amount || 0);
-                        
-                        if (vtuTypes.includes(tx.type) && tx.status === 'success') {
-                            const baseRate = platformCommissionRates[tx.type] || 0;
-                            if (baseRate > 0) {
-                                const originalAmount = payableAmount / (1 - (baseRate * roleMultiplier));
-                                const discountEarned = originalAmount - payableAmount;
-                                if (discountEarned > 0.01) {
-                                    totalDiscountsEarned += discountEarned;
-                                }
-                            }
-                        }
-                        
-                        if (tx.type === 'task_reward' && tx.status === 'success') {
-                            totalTaskRewards += payableAmount;
-                        }
-                    });
-                }
-                
-                const safeRefBonus = Number(data.referralBonus?.$numberDecimal || data.referralBonus || 0);
-                const grandTotalEarnings = safeRefBonus + totalDiscountsEarned + totalTaskRewards; 
-                
-                document.getElementById('statRefs').innerText = `${data.referralCount || 0} Nodes`;
-                document.getElementById('statBonus').innerText = '₦' + grandTotalEarnings.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
-
-                const tbody = document.getElementById('txBody');
-                tbody.innerHTML = '';
-                if(data.recentTransactions && data.recentTransactions.length > 0) {
-                    data.recentTransactions.forEach(tx => {
-                        const rawDate = tx.createdAt || tx.date || new Date().toISOString();
-                        const dateString = new Date(rawDate).toLocaleDateString() + ' <span class="ms-2 opacity-50">' + new Date(rawDate).toLocaleTimeString() + '</span>';
-                        
-                        const isCredit = tx.isCredit; 
-                        const baseAmount = Number(tx.amount || 0);
-                        const feeAmount = Number(tx.fee || 0);
-                        const totalDeducted = Number(tx.totalDeduction || (baseAmount + feeAmount));
-
-                        const flowColor = isCredit ? 'text-success' : 'text-danger';
-                        const flowSymbol = isCredit ? '+' : '-';
-                        const statusClass = tx.status === 'success' ? 'bg-success' : (tx.status === 'pending' || tx.status === 'processing' ? 'bg-warning text-dark' : 'bg-danger');
-                        
-                        let displayAmount = isCredit ? baseAmount : totalDeducted;
-                        let feeBadge = (!isCredit && feeAmount > 0) ? `<div class="fee-badge-small">Fee: ₦${feeAmount.toLocaleString(undefined, {minimumFractionDigits:2})}</div>` : '';
-                        let shareDesc = (tx.description || 'System Log').replace(/'/g, "\\'"); 
-
-                        tbody.innerHTML += `
-                            <div class="transaction-row">
-                                <div class="tx-left">
-                                    <div class="tx-type">${tx.type.replace('_', ' ')}</div>
-                                    <div class="tx-desc">${tx.description || 'System Log'}</div>
-                                    <div class="tx-date">${dateString}</div>
-                                </div>
-                                <div class="tx-right">
-                                    <div class="d-flex align-items-center justify-content-end gap-2">
-                                        <div class="tx-amount ${flowColor}">${flowSymbol}₦${displayAmount.toLocaleString(undefined, {minimumFractionDigits:2})}</div>
-                                        <button onclick="shareReceipt('${tx.type}', '${shareDesc}', '${displayAmount}', '${rawDate}', '${tx.status}')" style="background:rgba(255,215,0,0.1); border:1px solid var(--gold); border-radius:50%; width:28px; height:28px; display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:0.75rem; cursor:pointer; transition:0.3s;" onmouseover="this.style.background='var(--gold)'; this.style.color='#000';" onmouseout="this.style.background='rgba(255,215,0,0.1)'; this.style.color='var(--gold)';" title="Share Receipt"><i class="fas fa-share-alt"></i></button>
-                                    </div>
-                                    ${feeBadge}
-                                    <div class="status-pill text-white ${statusClass}">${tx.status}</div>
-                                </div>
+                <!-- Wallet Balance Card -->
+                <section class="np-wallet-card" aria-label="Wallet balance and actions">
+                    <div class="np-wallet-card__info">
+                        <div class="np-wallet-card__icon" aria-hidden="true">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <div class="np-wallet-card__meta">
+                            <span class="np-wallet-card__label">Available Wallet Balance</span>
+                            <div class="np-wallet-card__balance-row">
+                                <strong id="walletBalance" class="np-wallet-card__amount" aria-live="polite">₦0.00</strong>
+                                <button
+                                    type="button"
+                                    id="balanceToggleBtn"
+                                    class="np-balance-toggle"
+                                    aria-label="Hide wallet balance"
+                                >
+                                    <i class="fas fa-eye" id="eyeIcon" aria-hidden="true"></i>
+                                    <span id="toggleText">Hide</span>
+                                </button>
                             </div>
-                        `;
-                    });
-                } else {
-                    tbody.innerHTML = '<div class="text-center py-5 opacity-50">No transaction logs found.</div>';
-                }
-            }
-        } catch (e) { 
-            console.warn("Dashboard sync failed.");
-        }
-    }
+                        </div>
+                    </div>
 
-    window.onresize = initStars;
-    window.onload = () => { 
-        initStars(); 
-        animate(); 
-        syncDashboardData(); 
-        checkPendingFunding();
-        loadNotifications(); 
+                    <div class="np-wallet-card__actions">
+                        <a href="fund.html" class="np-btn np-btn--green">
+                            <i class="fas fa-plus" aria-hidden="true"></i>
+                            <span>Add Funds</span>
+                        </a>
+                        <a href="withdraw.html" class="np-btn np-btn--outline-light">
+                            <i class="fas fa-building-columns" aria-hidden="true"></i>
+                            <span>Withdraw</span>
+                        </a>
+                    </div>
+                </section>
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const paymentReference = urlParams.get('reference') || urlParams.get('trxref');
-        if (paymentReference) {
-            verifyReturnedPayment(paymentReference);
-        }
-        
-        try {
-            socketConnectionLink = io(window.location.origin, {
-                query: { token: localStorage.getItem("naterpay_token") }
-            });
-            
-            socketConnectionLink.on('wallet:update', (payload) => {
-                if(payload.balance !== undefined) {
-                    const balanceElement = document.getElementById('walletBalance');
-                    balanceElement.style.color = '#fff';
-                    rawBalanceNumber = payload.balance?.$numberDecimal || payload.balance;
-                    updateBalanceDisplay();
-                    setTimeout(() => balanceElement.style.color = 'var(--gold)', 500);
-                }
-            });
+                <!-- Quick Services Grid (Mobile & Small Tablet Convenience) -->
+                <section class="np-quick-services" aria-label="Quick service shortcuts">
+                    <div class="np-quick-services__head">
+                        <h2>Our Services</h2>
+                        <a href="#servicesGrid">View All <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                    <div class="np-quick-services__grid">
+                        <a href="data.html" class="np-quick-tile">
+                            <span class="np-quick-tile__icon np-tint-blue"><i class="fas fa-wifi" aria-hidden="true"></i></span>
+                            <span>Data</span>
+                        </a>
+                        <a href="airtime.html" class="np-quick-tile">
+                            <span class="np-quick-tile__icon np-tint-navy"><i class="fas fa-mobile-screen-button" aria-hidden="true"></i></span>
+                            <span>Airtime</span>
+                        </a>
+                        <a href="power.html" class="np-quick-tile">
+                            <span class="np-quick-tile__icon np-tint-amber"><i class="fas fa-bolt" aria-hidden="true"></i></span>
+                            <span>Electricity</span>
+                        </a>
+                        <a href="cable.html" class="np-quick-tile">
+                            <span class="np-quick-tile__icon np-tint-green"><i class="fas fa-tv" aria-hidden="true"></i></span>
+                            <span>Cable TV</span>
+                        </a>
+                        <a href="exams.html" class="np-quick-tile">
+                            <span class="np-quick-tile__icon np-tint-blue"><i class="fas fa-graduation-cap" aria-hidden="true"></i></span>
+                            <span>Education</span>
+                        </a>
+                        <a href="#servicesGrid" class="np-quick-tile">
+                            <span class="np-quick-tile__icon np-tint-slate"><i class="fas fa-ellipsis" aria-hidden="true"></i></span>
+                            <span>More</span>
+                        </a>
+                    </div>
+                </section>
 
-            socketConnectionLink.on('dashboard:refresh', () => { syncDashboardData(); });
+                <!-- Service Categories Bento Grid (3 x 2 on Desktop) -->
+                <section id="servicesGrid" class="np-services-bento" aria-label="All NATERPAY services">
+                    <!-- 1. Bills & Utilities -->
+                    <article class="np-cat-card np-cat-card--green">
+                        <header class="np-cat-card__head">
+                            <span class="np-cat-card__icon np-tint-green" aria-hidden="true"><i class="fas fa-bolt"></i></span>
+                            <h2 class="np-cat-card__title">Bills &amp; Utilities</h2>
+                        </header>
+                        <ul class="np-cat-list">
+                            <li>
+                                <a href="data.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-blue"><i class="fas fa-wifi" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Data</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="airtime.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-navy"><i class="fas fa-mobile-screen-button" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Airtime</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="power.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-amber"><i class="fas fa-bolt" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Electricity</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="cable.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-green"><i class="fas fa-tv" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Cable TV</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="exams.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-blue"><i class="fas fa-graduation-cap" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Education Pins</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </article>
 
-            socketConnectionLink.on('notification', (payload) => {
-                const liveNotif = {
-                    _id: payload._id || 'live_' + Date.now(),
-                    title: payload.title || null,
-                    message: payload.message || payload.body || "You have a new message.",
-                    image: payload.image || payload.imageUrl || null,
-                    isRead: false,
-                    isGlobal: payload.isGlobal || false
-                };
-                
-                unreadNotifications.unshift(liveNotif);
-                updateNotificationUI();
-            });
+                    <!-- 2. Internet & Global (GLO Best Value integrated into Data page) -->
+                    <article class="np-cat-card np-cat-card--blue">
+                        <header class="np-cat-card__head">
+                            <span class="np-cat-card__icon np-tint-blue" aria-hidden="true"><i class="fas fa-globe"></i></span>
+                            <h2 class="np-cat-card__title">Internet &amp; Global</h2>
+                        </header>
+                        <ul class="np-cat-list">
+                            <li>
+                                <a href="international.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-blue"><i class="fas fa-globe" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">International Airtime</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="spectranet.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-navy"><i class="fas fa-satellite-dish" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Spectranet</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="smile.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-green"><i class="fas fa-signal" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Smile Network</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                        </ul>
+                        <p class="np-cat-card__note">
+                            Looking for Glo data bundles? Open <a href="data.html">Data</a> and choose Glo to view all supported offers.
+                        </p>
+                    </article>
 
-        } catch(err) { console.warn("Realtime WebSocket channel unavailable."); }
-    };
-</script>
+                    <!-- 3. Merchant & Business -->
+                    <article class="np-cat-card np-cat-card--navy">
+                        <header class="np-cat-card__head">
+                            <span class="np-cat-card__icon np-tint-navy" aria-hidden="true"><i class="fas fa-briefcase"></i></span>
+                            <h2 class="np-cat-card__title">Merchant &amp; Business</h2>
+                        </header>
+                        <ul class="np-cat-list">
+                            <li>
+                                <a href="merchant-dashboard.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-blue"><i class="fas fa-chart-line" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Business Analytics</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="reseller.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-navy"><i class="fas fa-network-wired" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Reseller Network</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="payment-links.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-green"><i class="fas fa-link" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Payment Links</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="invoices.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-blue"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Smart Invoicing</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </article>
+
+                    <!-- 4. Growth & Discounts (Task Rewards removed) -->
+                    <article class="np-cat-card np-cat-card--amber">
+                        <header class="np-cat-card__head">
+                            <span class="np-cat-card__icon np-tint-amber" aria-hidden="true"><i class="fas fa-tags"></i></span>
+                            <h2 class="np-cat-card__title">Growth &amp; Discounts</h2>
+                        </header>
+                        <ul class="np-cat-list">
+                            <li>
+                                <a href="cashback.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-green"><i class="fas fa-tags" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Discounts</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="marketplace.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-navy"><i class="fas fa-store" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Marketplace</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="ads.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-amber"><i class="fas fa-bullhorn" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Campaigns</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="leaderboard.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-blue"><i class="fas fa-trophy" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Leaderboard</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </article>
+
+                    <!-- 5. Account & Security -->
+                    <article class="np-cat-card np-cat-card--teal">
+                        <header class="np-cat-card__head">
+                            <span class="np-cat-card__icon np-tint-green" aria-hidden="true"><i class="fas fa-shield-halved"></i></span>
+                            <h2 class="np-cat-card__title">Account &amp; Security</h2>
+                        </header>
+                        <ul class="np-cat-list">
+                            <li>
+                                <button type="button" id="notifServiceBtn" class="np-cat-link np-cat-link--btn">
+                                    <span class="np-cat-link__icon np-tint-blue"><i class="fas fa-bell" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Notifications</span>
+                                    <span class="np-count-badge" data-notif-badge hidden>0</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </button>
+                            </li>
+                            <li>
+                                <a href="kyc.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-green"><i class="fas fa-id-card" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Identity Verification (KYC)</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="security.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-navy"><i class="fas fa-lock" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Security</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="profile.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-blue"><i class="fas fa-user" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Profile</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="referrals.html" class="np-cat-link">
+                                    <span class="np-cat-link__icon np-tint-green"><i class="fas fa-users" aria-hidden="true"></i></span>
+                                    <span class="np-cat-link__label">Referrals</span>
+                                    <i class="fas fa-chevron-right np-cat-link__arrow" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </article>
+
+                    <!-- 6. Dynamic Role Upgrade / Discounts Promo Card -->
+                    <article id="promoCard" class="np-promo-card">
+                        <span class="np-promo-card__eyebrow" id="promoEyebrow">Account Discounts</span>
+                        <h2 class="np-promo-card__title" id="promoTitle">Enjoy Discounts on Eligible Transactions</h2>
+                        <p class="np-promo-card__desc" id="promoDesc">Access redeemable discounts tied to your NATERPAY account level directly inside your dashboard.</p>
+                        <div class="np-promo-card__footer">
+                            <a href="cashback.html" id="promoBtn" class="np-btn np-btn--green np-btn--sm">
+                                <span>View Discounts</span>
+                                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                            </a>
+                            <span class="np-promo-card__icon" aria-hidden="true"><i class="fas fa-gift"></i></span>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- Recent Transactions Section -->
+                <section class="np-tx-card" aria-label="Recent transactions">
+                    <div class="np-tx-card__head">
+                        <div class="np-tx-card__title-wrap">
+                            <span class="np-tx-card__icon" aria-hidden="true"><i class="fas fa-clock-rotate-left"></i></span>
+                            <h2>Recent Transactions</h2>
+                        </div>
+                        <a href="transactions.html" class="np-tx-card__all">
+                            <span>View All Transactions</span>
+                            <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </div>
+
+                    <div class="np-tx-head" aria-hidden="true">
+                        <span>Type</span>
+                        <span>Description</span>
+                        <span>Date &amp; Time</span>
+                        <span class="np-tx-head__right">Amount</span>
+                        <span class="np-tx-head__center">Status</span>
+                        <span class="np-tx-head__right">Action</span>
+                    </div>
+
+                    <div id="txBody" class="np-tx-body" aria-live="polite">
+                        <div class="np-tx-state">
+                            <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                            <span>Loading recent transactions...</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Dashboard Footer (Corrected Branding & Real Support Hours) -->
+        <footer class="np-dash-footer">
+            <div class="np-dash-container">
+                <div class="np-dash-footer__top">
+                    <div class="np-dash-footer__brand">
+                        <a href="dashboard.html" class="np-brand np-brand--light" aria-label="NATERPAY Home">
+                            <img
+                                data-brand-logo
+                                src="assets/images/naterpay-mark.png"
+                                alt="NATERPAY logo"
+                                class="np-brand__mark np-brand__mark--footer"
+                                width="36"
+                                height="36"
+                                onerror="this.onerror=null;this.src='logopay.jpg.jpg';"
+                            >
+                            <span data-brand-text class="np-brand__text">NATER<span class="brand-accent">PAY</span></span>
+                        </a>
+                        <p class="np-dash-footer__hours">
+                            <strong>Support Hours:</strong> Monday–Friday: 8 AM–9 PM &nbsp;|&nbsp; Saturday: 8 AM–10 PM
+                        </p>
+                    </div>
+
+                    <nav class="np-dash-footer__links" aria-label="Footer navigation">
+                        <a href="about.html">About Ecosystem</a>
+                        <a href="founder.html">Executive Founder</a>
+                        <a href="policy.html">Legal &amp; Policy Terms</a>
+                        <a href="status.html">System Status</a>
+                    </nav>
+
+                    <div class="np-dash-footer__socials" aria-label="NATERPAY social links">
+                        <a href="https://facebook.com/natergracecode" target="_blank" rel="noopener noreferrer" class="np-social-link" aria-label="Facebook">
+                            <i class="fab fa-facebook-f" aria-hidden="true"></i>
+                        </a>
+                        <a href="https://instagram.com/natergracecode" target="_blank" rel="noopener noreferrer" class="np-social-link" aria-label="Instagram">
+                            <i class="fab fa-instagram" aria-hidden="true"></i>
+                        </a>
+                        <a href="https://tiktok.com/@natergracecode" target="_blank" rel="noopener noreferrer" class="np-social-link" aria-label="TikTok">
+                            <i class="fab fa-tiktok" aria-hidden="true"></i>
+                        </a>
+                        <a href="https://youtube.com/@natergracecode" target="_blank" rel="noopener noreferrer" class="np-social-link" aria-label="YouTube">
+                            <i class="fab fa-youtube" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="np-dash-footer__bottom">
+                    <span>Powered by NATERPAY Infrastructure</span>
+                    <span>&copy; 2027 NATERPAY. All rights reserved.</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Fixed Mobile Bottom Navigation Bar -->
+    <nav class="np-bottom-nav" aria-label="Mobile quick navigation">
+        <a href="dashboard.html" class="np-bottom-nav__link is-active" aria-current="page">
+            <i class="fas fa-house" aria-hidden="true"></i>
+            <span>Home</span>
+        </a>
+        <a href="#servicesGrid" class="np-bottom-nav__link">
+            <i class="fas fa-table-cells-large" aria-hidden="true"></i>
+            <span>Services</span>
+        </a>
+        <a href="transactions.html" class="np-bottom-nav__link">
+            <i class="fas fa-arrow-right-arrow-left" aria-hidden="true"></i>
+            <span>Transactions</span>
+        </a>
+        <a href="profile.html" class="np-bottom-nav__link">
+            <i class="fas fa-user" aria-hidden="true"></i>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <script src="assets/js/navigation.js" defer></script>
+    <script src="assets/js/dashboard.js" defer></script>
 </body>
 </html>
