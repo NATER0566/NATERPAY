@@ -1,13 +1,13 @@
 # NATER-PAY Enterprise Fintech Platform
 
-A complete, production-ready fintech services platform with authentication, KYC, VTU, payment processing, merchant services, and real-time systems.
+A fintech services platform with authentication, KYC, VTU, wallet and merchant record management, and real-time systems. Payment-provider checkout is currently unavailable.
 
 ## Features
 
 - **Authentication**: JWT tokens, refresh tokens, OTP verification
 - **KYC System**: Multi-level verification (BVN/NIN, ID documents, address)
 - **VTU Services**: Airtime, data, electricity, cable TV subscriptions
-- **Payment Processing**: Flutterwave integration
+- **Payment Processing**: Provider integration is not configured; payment operations return unavailable
 - **Wallet System**: Secure balance management with Decimal128
 - **Merchant Services**: Payment links, invoices, QR codes
 - **Security**: Device tracking, withdrawal PIN, fraud monitoring
@@ -26,7 +26,7 @@ A complete, production-ready fintech services platform with authentication, KYC,
 - **Cron Jobs**: node-cron
 - **Security**: Helmet, CORS, rate limiting
 - **VTU Providers**: VTpass, VTUGate
-- **Payment Providers**: Flutterwave
+- **Payment Providers**: None configured
 
 ## Installation
 
@@ -61,16 +61,9 @@ JWT_REFRESH_SECRET=your_refresh_secret_key
 JWT_EXPIRES_IN=1h
 JWT_REFRESH_EXPIRES_IN=7d
 
-# Payment Provider
-FLUTTERWAVE_SECRET_KEY=your_flutterwave_secret
-FLUTTERWAVE_PUBLIC_KEY=your_flutterwave_public
 NIN_PROVIDER=dojah
 DOJAH_API_KEY=your_dojah_api_key
 DOJAH_APP_ID=your_dojah_app_id
-MONNIFY_SECRET_KEY=your_monnify_secret
-MONNIFY_PUBLIC_KEY=your_monnify_public
-MONNIFY_API_KEY=your_monnify_api_key
-MONNIFY_CONTRACT_CODE=your_contract_code
 
 # VTU Providers
 VTPASS_USERNAME=your_vtpass_username
@@ -177,7 +170,7 @@ npm test
 
 ### Wallet
 - `GET /api/wallet` - Get wallet (authenticated)
-- `POST /api/wallet/fund` - Fund wallet (authenticated)
+- `POST /api/wallet/fund` - Returns unavailable until a payment provider is configured
 - `POST /api/wallet/withdraw` - Withdraw from wallet (authenticated)
 - `POST /api/wallet/transfer` - Transfer to another user (authenticated)
 - `POST /api/wallet/set-pin` - Set withdrawal PIN (authenticated)
@@ -203,13 +196,13 @@ npm test
 - `GET /api/payment-links` - Get user's payment links (authenticated)
 - `POST /api/payment-links` - Create payment link (authenticated)
 - `GET /api/payment-links/:linkId` - Get payment link (public)
-- `POST /api/payment-links/:linkId/pay` - Pay payment link (public)
+- `POST /api/payment-links/:linkId/pay` - Returns unavailable until a payment provider is configured
 
 ### Invoices
 - `GET /api/invoices` - Get user's invoices (authenticated)
 - `POST /api/invoices` - Create invoice (authenticated)
 - `GET /api/invoices/:invoiceId` - Get invoice (public)
-- `POST /api/invoices/:invoiceId/pay` - Pay invoice (public)
+- `POST /api/invoices/:invoiceId/pay` - Returns unavailable until a payment provider is configured
 
 ### Notifications
 - `GET /api/notifications` - Get user notifications (authenticated)
@@ -281,14 +274,13 @@ npm test
 - Account lockout after failed attempts
 - Audit logging for all actions
 - Idempotency protection for transactions
-- Webhook validation
 
 ## Money Safety
 
 - MongoDB Decimal128 for precise financial calculations
 - Transaction-based operations with rollback support
 - Idempotency keys for duplicate request prevention
-- Automated reconciliation system
+- Wallet balances, transaction history, and receipts remain available while checkout is disabled
 - Audit trail for all financial operations
 - Daily transaction limits
 - Wallet freeze functionality
@@ -308,7 +300,7 @@ The platform is configured for deployment on Render.com using the provided `rend
 - `MONGODB_URI` - MongoDB connection string
 - `JWT_SECRET` - JWT secret key
 - `JWT_REFRESH_SECRET` - JWT refresh secret
-- Payment provider API keys (Flutterwave)
+- No payment-provider credentials are required or configured. Wallet funding and invoice/payment-link checkout remain unavailable until a provider is integrated.
 - NIN verification credentials: `NIN_PROVIDER`, `DOJAH_API_KEY`, `DOJAH_APP_ID`
 - VTU provider credentials (VTpass, VTUGate)
 - Email and SMS provider credentials
@@ -316,7 +308,6 @@ The platform is configured for deployment on Render.com using the provided `rend
 ## Cron Jobs
 
 The platform includes automated cron jobs:
-- **Reconciliation**: Runs every 6 hours to reconcile pending transactions
 - **Analytics Recording**: Runs daily at midnight
 - **Backup**: Runs daily at 2 AM
 - **Overdue Invoice Check**: Runs daily at 9 AM

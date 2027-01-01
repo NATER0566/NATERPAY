@@ -81,14 +81,14 @@ async function getSystemStatus(request, reply) {
                 api: 'online', 
                 database: isDbOnline ? 'online' : 'offline', 
                 cache: isRedisOnline ? 'online' : 'offline',
-                payment: 'online', 
+                payment: 'disabled',
                 vtu: 'online'
             },
             uptime: {
                 api: 99.98,
                 database: isDbOnline ? 99.95 : 0,
                 cache: isRedisOnline ? 99.99 : 0,
-                payment: 99.99
+                payment: null
             },
             timestamp: new Date()
         };

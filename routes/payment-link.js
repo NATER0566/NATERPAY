@@ -1,14 +1,10 @@
 const mongoose = require('mongoose');
 const PaymentLink = require('../models/PaymentLink');
-const Transaction = require('../models/Transaction');
-const Wallet = require('../models/Wallet');
 const User = require('../models/User');
 const crypto = require('crypto');
 const cloudinary = require('cloudinary').v2;
 const streamifier = require('streamifier');
 const Joi = require('joi'); // [1] Strict Request Validation
-const flutterwave = require('../services/flutterwave');
-const { settleMerchantPayment } = require('../services/settlement');
 
 // Configure Cloudinary
 cloudinary.config({
@@ -55,12 +51,13 @@ function handleError(reply, error, defaultMessage = 'System error occurred.') {
 const redisClient = (Redis && process.env.REDIS_URL) ? new Redis(process.env.REDIS_URL) : null;
 const fallbackRateLimits = new Map();
 
-setInterval(() => {
+const rateLimitCleanup = setInterval(() => {
     const now = Date.now();
     for (const [key, data] of fallbackRateLimits.entries()) {
         if (now > data.resetTime) fallbackRateLimits.delete(key);
     }
 }, 60000);
+rateLimitCleanup.unref();
 
 async function checkRateLimit(request, action, limit = 30) {
     const identifier = request.user ? request.user._id : request.ip;
@@ -307,109 +304,17 @@ async function getLink(request, reply) {
    4. PROCESS LINK PAYMENT (ATOMIC TRANSACTION & CENTRAL FEE ENGINE)
 ============================================================================ */
 async function payLink(request, reply) {
-    try {
-        if (!await checkRateLimit(request, 'pay_link', 10)) throw { status: 429, message: 'Too many payment requests. Please wait.' };
-
-        const schema = Joi.object({
-            amount: Joi.number().min(1).optional(),
-            customerName: Joi.string().allow('', null),
-            customerEmail: Joi.string().email().allow('', null),
-            customerPhone: Joi.string().allow('', null)
-        });
-
-        const { error, value } = schema.validate(request.body);
-        if (error) throw error;
-
-        const { id } = request.params;
-        const paymentLink = await PaymentLink.findOne({ linkId: sanitizeText(id) });
-        if (!paymentLink || !paymentLink.isActive || ['paused', 'archived', 'soldout'].includes(paymentLink.status)) {
-            throw { status: 410, message: 'Product is no longer available' };
-        }
-        if (paymentLink.maxTransactions && paymentLink.transactionCount >= paymentLink.maxTransactions) {
-            throw { status: 410, message: 'Product transaction limit reached' };
-        }
-        if (paymentLink.totalStock !== null && paymentLink.remainingStock <= 0) {
-            throw { status: 410, message: 'Product sold out' };
-        }
-
-        const paymentAmount = sanitizeAmount(value.amount ?? paymentLink.amount);
-        if (!paymentLink.isFlexibleAmount && paymentAmount !== sanitizeAmount(paymentLink.amount)) {
-            throw { status: 400, message: 'The payment amount does not match this payment link.' };
-        }
-        if (paymentLink.isFlexibleAmount &&
-            ((paymentLink.minAmount !== null && paymentAmount < sanitizeAmount(paymentLink.minAmount)) ||
-             (paymentLink.maxAmount !== null && paymentAmount > sanitizeAmount(paymentLink.maxAmount)))) {
-            throw { status: 400, message: 'The payment amount is outside this link’s allowed range.' };
-        }
-        if (paymentAmount <= 0 || !value.customerEmail) throw { status: 400, message: 'A valid payment amount and customer email are required.' };
-
-        const gatewayFee = Math.min(2000, sanitizeAmount(paymentAmount < 2500 ? paymentAmount * 0.015 : paymentAmount * 0.015 + 100));
-        const platformFee = sanitizeAmount(paymentAmount * 0.025);
-        const merchantCredit = sanitizeAmount(paymentAmount - gatewayFee - platformFee);
-        const reference = `NPL${Date.now()}${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
-        const transaction = await Transaction.create({
-            user: paymentLink.user,
-            type: 'payment_link',
-            description: `Marketplace payment: ${paymentLink.title}`,
-            amount: merchantCredit,
-            fee: sanitizeAmount(gatewayFee + platformFee),
-            balanceBefore: '0',
-            balanceAfter: '0',
-            status: 'pending',
-            provider: 'flutterwave',
-            providerReference: reference,
-            idempotencyKey: `plink_${reference}`,
-            paymentLinkDetails: { linkId: paymentLink.linkId, customerEmail: value.customerEmail, customerName: sanitizeText(value.customerName) || 'Anonymous' },
-            metadata: { linkId: paymentLink.linkId, grossAmount: paymentAmount, merchantCredit, gatewayFee, platformFee, currency: paymentLink.currency },
-            ipAddress: request.ip,
-            userAgent: request.headers['user-agent']
-        });
-
-        try {
-            const initialized = await flutterwave.initializePayment({
-                amount: paymentAmount,
-                currency: paymentLink.currency || 'NGN',
-                reference,
-                method: 'card',
-                customer: { email: value.customerEmail, name: value.customerName, phonenumber: value.customerPhone },
-                redirectUrl: `${process.env.APP_URL || ''}/pay.html?tx_ref=${encodeURIComponent(reference)}`
-            });
-            transaction.providerResponse = initialized.rawResponse || initialized;
-            await transaction.save({ validateBeforeSave: false });
-            return reply.send({ success: true, status: 'pending', paymentReference: reference, checkoutUrl: initialized.link });
-        } catch (error) {
-            if (error.code !== 'ECONNABORTED' && error.code !== 'ETIMEDOUT') {
-                transaction.status = 'failed';
-                await transaction.save({ validateBeforeSave: false });
-            }
-            throw error;
-        }
-
-    } catch (error) { handleError(reply, error, 'Failed to process payment fulfillment'); }
+    return reply.code(503).send({
+        success: false,
+        message: 'Payment-link checkout is unavailable until a payment provider is configured.'
+    });
 }
 
 async function verifyLinkPayment(request, reply) {
-    try {
-        const tx = await Transaction.findOne({
-            providerReference: request.query?.tx_ref,
-            type: 'payment_link',
-            provider: 'flutterwave'
-        });
-        if (!tx || (tx.metadata?.get?.('linkId') || tx.metadata?.linkId) !== sanitizeText(request.params.id)) {
-            return reply.code(404).send({ success: false, message: 'Payment transaction not found.' });
-        }
-        if (tx.status === 'success') return reply.send({ success: true, status: 'success', transaction: tx });
-        const verification = await flutterwave.verifyTransaction(tx);
-        if (verification.status === 'success' && verification.verified) {
-            const settled = await settleMerchantPayment(tx._id, request);
-            return reply.send({ success: true, status: 'success', settled: settled.settled });
-        }
-        if (verification.status === 'failed' || verification.status === 'cancelled') {
-            tx.status = verification.status;
-            await tx.save({ validateBeforeSave: false });
-        }
-        return reply.send({ success: true, status: verification.status || 'pending' });
-    } catch (error) { return handleError(reply, error, 'Unable to verify payment.'); }
+    return reply.code(503).send({
+        success: false,
+        message: 'Payment verification is unavailable until a payment provider is configured.'
+    });
 }
 
 /* ============================================================================

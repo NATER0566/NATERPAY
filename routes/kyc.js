@@ -3,10 +3,8 @@ const KYC = require('../models/KYC');
 const User = require('../models/User');
 const Joi = require('joi'); 
 const cloudinary = require('cloudinary').v2;
-const flutterwave = require('../services/flutterwave');
 const ninProvider = require('../services/nin');
 const { encrypt } = require('../utils/secure-kyc');
-const walletRoutes = require('./wallet');
 
 // [2] STRUCTURED LOGGING ENGINE
 let logger;
@@ -136,9 +134,9 @@ function nameDistance(first, second) {
     return matrix[a.length][b.length];
 }
 
-function bvnMatchesName(fullName, bvnData) {
-    const returnedName = bvnData?.full_name ||
-        [bvnData?.first_name, bvnData?.middle_name, bvnData?.last_name].filter(Boolean).join(' ');
+function matchesName(fullName, identityData) {
+    const returnedName = identityData?.full_name ||
+        [identityData?.first_name, identityData?.middle_name, identityData?.last_name].filter(Boolean).join(' ');
     if (!returnedName) return false;
     const first = normalizedName(fullName);
     const second = normalizedName(returnedName);
@@ -155,10 +153,6 @@ function providerDob(data) {
     return data?.date_of_birth || data?.dateOfBirth || data?.dob || null;
 }
 
-function providerPhone(data) {
-    return data?.phone_number || data?.phoneNumber || data?.mobile || data?.phone || null;
-}
-
 function sameDate(first, second) {
     if (!first || !second) return false;
     const normalize = value => {
@@ -171,7 +165,6 @@ function sameDate(first, second) {
 async function verifyKYC(request, reply) {
     try {
         const schema = Joi.object({
-            bvn: Joi.string().pattern(/^\d{11}$/).required(),
             nin: Joi.string().pattern(/^\d{11}$/).required(),
             dob: Joi.date().iso().required(),
             fullName: Joi.string().min(2).max(120).required()
@@ -185,152 +178,70 @@ async function verifyKYC(request, reply) {
         const user = await User.findById(request.user._id);
         if (!user) return reply.code(404).send({ success: false, message: 'User account not found.' });
         if (user.kycVerified && user.bvnVerified && user.ninVerified) {
-            try {
-                await walletRoutes.createDedicatedAccountForUser(user._id);
-                return reply.send({ success: true, message: 'KYC Verified - BVN and NIN Verified - Your dedicated account has been created' });
-            } catch (accountError) {
-                return reply.code(502).send({ success: false, kycVerified: true, message: accountError.message || 'Your dedicated account could not be created yet.' });
-            }
+            return reply.send({ success: true, kycVerified: true, message: 'Your KYC is already verified.' });
         }
-
-        let bvnData;
-        try {
-            bvnData = await flutterwave.verifyBVN(value.bvn);
-        } catch (_) {
-            const failedKyc = await KYC.findOne({ user: user._id }) || new KYC({ user: user._id });
-            failedKyc.status = 'rejected';
-            failedKyc.rejectionReason = 'BVN verification failed';
-            await failedKyc.save();
-            user.kycVerified = false;
-            user.bvnVerified = false;
-            user.ninVerified = false;
-            user.kycStatus = 'rejected';
-            await user.save();
-            return reply.code(400).send({
-                success: false,
-                message: 'BVN verification failed'
-            });
-        }
-        const returnedBvnName = providerName(bvnData);
-        const returnedBvnDob = providerDob(bvnData);
-        const returnedBvnPhone = providerPhone(bvnData);
-        if (!bvnMatchesName(value.fullName, bvnData)) {
-            const failedKyc = await KYC.findOne({ user: user._id }) || new KYC({ user: user._id });
-            failedKyc.status = 'rejected';
-            failedKyc.rejectionReason = 'BVN name does not match your name';
-            await failedKyc.save();
-            user.kycVerified = false;
-            user.bvnVerified = false;
-            user.ninVerified = false;
-            user.kycStatus = 'rejected';
-            await user.save();
-            return reply.code(400).send({
-                success: false,
-                message: 'BVN name does not match your name'
-            });
-        }
-        if (returnedBvnDob && !sameDate(value.dob, returnedBvnDob)) {
-            const failedKyc = await KYC.findOne({ user: user._id }) || new KYC({ user: user._id });
-            failedKyc.status = 'rejected';
-            failedKyc.rejectionReason = 'BVN verification failed';
-            await failedKyc.save();
-            user.kycVerified = false;
-            user.bvnVerified = false;
-            user.ninVerified = false;
-            user.kycStatus = 'rejected';
-            await user.save();
-            return reply.code(400).send({ success: false, message: 'BVN verification failed' });
-        }
-
-        const kyc = await KYC.findOne({ user: user._id }) || new KYC({ user: user._id });
-        kyc.level1 = kyc.level1 || {};
-        kyc.level1.completed = true;
-        kyc.level1.bvnEncrypted = encrypt(value.bvn);
-        kyc.level1.bvnLast4 = value.bvn.slice(-4);
-        kyc.level1.bvnName = returnedBvnName;
-        kyc.level1.bvnPhoneNumber = returnedBvnPhone;
-        kyc.level1.bvnDateOfBirth = returnedBvnDob;
-        kyc.level1.ninEncrypted = encrypt(value.nin);
-        kyc.level1.ninLast4 = value.nin.slice(-4);
-        kyc.level1.bvnVerified = true;
-        kyc.level1.bvnVerifiedAt = new Date();
-        kyc.level1.submittedAt = new Date();
-        kyc.level1.legalName = value.fullName;
-        kyc.currentLevel = Math.max(kyc.currentLevel || 0, 1);
-
-        user.kycData = user.kycData || {};
-        user.kycData.bvnEncrypted = encrypt(value.bvn);
-        user.kycData.bvnLast4 = value.bvn.slice(-4);
-        user.kycData.bvnName = returnedBvnName;
-        user.kycData.bvnPhoneNumber = returnedBvnPhone;
-        user.kycData.bvnDateOfBirth = returnedBvnDob;
-        user.kycData.ninEncrypted = encrypt(value.nin);
-        user.kycData.ninLast4 = value.nin.slice(-4);
-        user.kycData.dateOfBirth = value.dob;
-        user.bvnVerified = true;
-        user.kycSubmittedAt = new Date();
 
         let ninData;
         try {
             ninData = await ninProvider.verifyNIN(value.nin);
-        } catch (ninError) {
-            const awaiting = ninError.statusCode === 503;
-            kyc.level1.ninVerified = false;
-            kyc.status = awaiting ? 'bvn_verified_awaiting_nin' : 'bvn_verified_nin_failed';
-            user.ninVerified = false;
-            user.kycVerified = false;
-            user.kycStatus = awaiting ? 'bvn_verified_awaiting_nin' : 'bvn_verified_nin_failed';
-            await Promise.all([kyc.save(), user.save()]);
-            return reply.code(ninError.statusCode || 400).send({
+        } catch (verificationError) {
+            return reply.code(verificationError.statusCode || 502).send({
                 success: false,
-                message: ninError.message
+                message: verificationError.message || 'NIN verification is unavailable.'
             });
         }
-
         const returnedNinName = providerName(ninData);
         const returnedNinDob = providerDob(ninData);
-        if (!bvnMatchesName(value.fullName, ninData) ||
-            !bvnMatchesName(returnedBvnName, ninData) ||
-            !sameDate(value.dob, returnedNinDob) ||
-            (returnedBvnDob && !sameDate(returnedBvnDob, returnedNinDob))) {
-            kyc.level1.ninVerified = false;
-            kyc.status = 'bvn_verified_nin_failed';
-            user.ninVerified = false;
-            user.kycVerified = false;
-            user.kycStatus = 'bvn_verified_nin_failed';
-            await Promise.all([kyc.save(), user.save()]);
+        if (!matchesName(value.fullName, ninData) || !sameDate(value.dob, returnedNinDob)) {
             return reply.code(400).send({
                 success: false,
-                message: 'BVN and NIN details do not match - same person must own both'
+                message: 'NIN details do not match the name and date of birth provided.'
             });
         }
 
-        const verifiedAt = new Date();
+        const kyc = await KYC.findOne({ user: user._id }) || new KYC({ user: user._id });
+        kyc.level1 = kyc.level1 || {};
+        kyc.level1.ninEncrypted = encrypt(value.nin);
+        kyc.level1.ninLast4 = value.nin.slice(-4);
         kyc.level1.ninVerified = true;
+        const verifiedAt = new Date();
         kyc.level1.ninVerifiedAt = verifiedAt;
-        kyc.level1.verifiedAt = verifiedAt;
-        kyc.status = 'verified';
+        kyc.level1.submittedAt = kyc.level1.submittedAt || verifiedAt;
+        kyc.level1.legalName = value.fullName;
+        kyc.currentLevel = Math.max(kyc.currentLevel || 0, 1);
+
+        user.kycData = user.kycData || {};
+        user.kycData.ninEncrypted = encrypt(value.nin);
+        user.kycData.ninLast4 = value.nin.slice(-4);
+        user.kycData.dateOfBirth = value.dob;
         user.ninVerified = true;
-        user.kycVerified = true;
-        user.kycLevel = Math.max(user.kycLevel || 0, 1);
-        user.kycStatus = 'verified';
-        user.bvnVerifiedAt = kyc.level1.bvnVerifiedAt;
         user.ninVerifiedAt = verifiedAt;
-        user.kycVerifiedAt = verifiedAt;
-        await Promise.all([kyc.save(), user.save()]);
-        try {
-            await walletRoutes.createDedicatedAccountForUser(user._id);
-        } catch (accountError) {
-            return reply.code(502).send({
-                success: false,
-                kycVerified: true,
-                message: accountError.message || 'KYC was verified, but your dedicated account could not be created yet.'
-            });
+
+        const storedBvnMatches =
+            user.bvnVerified &&
+            user.kycData.bvnName &&
+            matchesName(user.kycData.bvnName, returnedNinName) &&
+            sameDate(user.kycData.bvnDateOfBirth, returnedNinDob);
+        if (storedBvnMatches) {
+            kyc.level1.completed = true;
+            kyc.level1.verifiedAt = verifiedAt;
+            kyc.status = 'verified';
+            user.kycVerified = true;
+            user.kycLevel = Math.max(user.kycLevel || 0, 1);
+            user.kycStatus = 'verified';
+            user.kycVerifiedAt = verifiedAt;
+        } else if (kyc.status !== 'under_review') {
+            kyc.status = 'pending';
+            if (!user.kycVerified) user.kycStatus = 'pending';
         }
+        await Promise.all([kyc.save(), user.save()]);
 
         return reply.send({
             success: true,
-            message: 'KYC Verified - BVN and NIN Verified - Your dedicated account has been created',
+            kycVerified: Boolean(user.kycVerified),
+            message: storedBvnMatches
+                ? 'KYC verified.'
+                : 'NIN verified. BVN verification remains pending until a BVN verification provider is configured.'
         });
     } catch (error) {
         handleError(reply, error, 'Unable to verify KYC.');

@@ -73,17 +73,9 @@ const transactionSchema = new mongoose.Schema({
     default: 'pending'
   },
 
-  // Payment provider
+  // Keep provider identifiers unmodified for historical transaction records.
   provider: {
     type: String,
-    enum: [
-      'flutterwave',
-      'vtpass',
-      'vtugate',
-      'internal',
-      'system',
-      null
-    ],
     default: null
   },
 

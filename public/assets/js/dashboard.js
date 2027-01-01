@@ -455,115 +455,6 @@
     }
 
     /* ======================================================================
-       Payment Return & Pending Verification
-       ====================================================================== */
-    async function verifyReturnedPayment(reference) {
-        const authToken = getAuthToken();
-        if (!authToken || !reference) return;
-
-        showAlert({
-            title: 'Verifying Payment...',
-            text: 'Please wait while we confirm your transaction status.',
-            allowOutsideClick: false,
-            showConfirmButton: false,
-            didOpen: () => window.Swal && window.Swal.showLoading()
-        });
-
-        try {
-            const res = await fetch('/api/wallet/verify', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${authToken}`
-                },
-                body: JSON.stringify({ reference })
-            });
-            const data = await res.json();
-
-            window.history.replaceState({}, document.title, window.location.pathname);
-
-            if (data.success) {
-                showAlert({
-                    icon: 'success',
-                    title: 'Payment Successful',
-                    text: 'Your wallet balance has been updated.',
-                    confirmButtonColor: '#13B85B'
-                });
-                syncDashboardData();
-            } else {
-                showAlert({
-                    icon: 'error',
-                    title: 'Payment Failed',
-                    text: data.message || 'Transaction was abandoned or could not be verified.',
-                    confirmButtonColor: '#B42318'
-                });
-            }
-        } catch (_) {
-            showAlert({
-                icon: 'warning',
-                title: 'Pending Sync',
-                text: 'Could not verify instantly. Your wallet will update once confirmation completes.'
-            });
-        }
-    }
-
-    async function checkPendingFunding() {
-        const pendingRef = localStorage.getItem('pending_funding_ref');
-        if (!pendingRef) return;
-
-        const authToken = getAuthToken();
-        if (!authToken) return;
-
-        showAlert({
-            title: 'Verifying Payment...',
-            text: 'Checking your pending wallet funding reference.',
-            allowOutsideClick: false,
-            showConfirmButton: false,
-            didOpen: () => window.Swal && window.Swal.showLoading()
-        });
-
-        try {
-            const res = await fetch('/api/wallet/verify', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${authToken}`
-                },
-                body: JSON.stringify({ reference: pendingRef })
-            });
-            const data = await res.json();
-            localStorage.removeItem('pending_funding_ref');
-
-            if (data.success) {
-                showAlert({
-                    icon: 'success',
-                    title: 'Wallet Funded',
-                    text: 'Your balance has been updated.',
-                    confirmButtonColor: '#13B85B'
-                }).then(() => syncDashboardData());
-            } else if (data.message === 'Wallet already credited') {
-                syncDashboardData();
-                if (window.Swal) window.Swal.close();
-            } else {
-                showAlert({
-                    icon: 'error',
-                    title: 'Verification Failed',
-                    text: data.message || 'Unable to verify this funding reference.',
-                    confirmButtonColor: '#B42318'
-                });
-            }
-        } catch (_) {
-            localStorage.removeItem('pending_funding_ref');
-            showAlert({
-                icon: 'error',
-                title: 'Network Error',
-                text: 'Could not connect to verify your funding status right now.',
-                confirmButtonColor: '#B42318'
-            });
-        }
-    }
-
-    /* ======================================================================
        Notifications (Safe DOM Rendering + Existing Read/Dismiss Endpoints)
        ====================================================================== */
     async function loadNotifications() {
@@ -1075,13 +966,6 @@
             return;
         }
 
-        // Trigger pending wallet reconciliation without blocking dashboard load on error
-        try {
-            await fetch('/api/wallet/check-pending', {
-                headers: { 'Authorization': `Bearer ${authToken}` }
-            });
-        } catch (_) {}
-
         try {
             const res = await fetch('/api/user/dashboard-data', {
                 headers: { 'Authorization': `Bearer ${authToken}` }
@@ -1279,14 +1163,8 @@
         }
 
         syncDashboardData();
-        checkPendingFunding();
         loadNotifications();
         initRealtimeSocket();
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const paymentReference = urlParams.get('reference') || urlParams.get('trxref');
-        if (paymentReference) {
-            verifyReturnedPayment(paymentReference);
-        }
     });
 })();

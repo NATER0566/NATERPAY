@@ -1,87 +1,71 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const mongoose = require('mongoose');
+const Transaction = require('../models/Transaction');
+const walletRoutes = require('../routes/wallet');
+const paymentLinkRoutes = require('../routes/payment-link');
+const invoiceRoutes = require('../routes/invoice');
 
-process.env.MONGODB_URI = 'mongodb://127.0.0.1/naterpay-test';
-process.env.JWT_SECRET = 'test-jwt-secret';
-process.env.JWT_REFRESH_SECRET = 'test-refresh-secret';
-process.env.FLUTTERWAVE_SECRET_KEY = 'test-secret';
-process.env.FLUTTERWAVE_SECRET_HASH = 'test-hash';
-
-const axiosPath = require.resolve('axios');
-const calls = [];
-require.cache[axiosPath] = {
-  id: axiosPath,
-  filename: axiosPath,
-  loaded: true,
-  exports: async (config) => {
-    calls.push(config);
-    if (config.url.includes('/charges?type=qr')) {
-      return {
-        data: {
-          status: 'success',
-          data: {
-            id: 'qr-123',
-            tx_ref: 'NQR-123',
-            qr_code: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB'
-          }
+async function assertUnavailable(handler, request = {}) {
+    const response = {
+        statusCode: 200,
+        body: null,
+        code(statusCode) {
+            this.statusCode = statusCode;
+            return this;
+        },
+        send(body) {
+            this.body = body;
+            return this;
         }
-      };
-    }
-    return {
-      data: {
-        status: 'success',
-        data: {
-          id: 'provider-123',
-          tx_ref: 'NQR-123',
-          amount: 100,
-          currency: 'NGN',
-          status: 'successful'
-        }
-      }
     };
-  }
-};
 
-const flutterwave = require('../services/flutterwave');
+    await handler({
+        params: { id: 'test-link', invoiceId: 'test-invoice' },
+        query: {},
+        body: {},
+        headers: {},
+        ...request
+    }, response);
+
+    assert.equal(response.statusCode, 503);
+    assert.equal(response.body.success, false);
+    assert.match(response.body.message, /unavailable/i);
+}
 
 (async () => {
-  const initialized = await flutterwave.initializePayment({
-    amount: 100,
-    reference: 'NQR-123',
-    method: 'qr',
-    customer: { email: 'buyer@example.com' }
-  });
-  assert.equal(initialized.qrCode, 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB');
-  assert.match(calls[0].url, /\/v3\/charges\?type=qr$/);
-  assert.deepEqual(calls[0].data, {
-    amount: 100,
-    email: 'buyer@example.com',
-    tx_ref: 'NQR-123',
-    currency: 'NGN',
-    is_nqr: 1
-  });
+    const providerHistory = new Transaction({
+        user: new mongoose.Types.ObjectId(),
+        type: 'funding',
+        description: 'Historical funding record',
+        amount: 100,
+        balanceBefore: 0,
+        balanceAfter: 100,
+        status: 'success',
+        provider: 'historical-provider'
+    });
+    assert.equal(providerHistory.validateSync(), undefined);
+    assert.equal(providerHistory.provider, 'historical-provider');
 
-  const transaction = {
-    providerReference: 'NQR-123',
-    amount: 100,
-    currency: 'NGN',
-    metadata: new Map()
-  };
-  const verified = await flutterwave.verifyTransaction(transaction);
-  assert.equal(verified.verified, true);
-  assert.equal(verified.status, 'success');
-  assert.match(calls[1].url, /\/transactions\/verify_by_reference\?tx_ref=NQR-123$/);
+    const operations = [
+        walletRoutes.getVirtualAccount,
+        walletRoutes.fundWallet,
+        walletRoutes.verifyFunding,
+        walletRoutes.cancelFunding,
+        walletRoutes.checkPending,
+        paymentLinkRoutes.payLink,
+        paymentLinkRoutes.verifyLinkPayment,
+        invoiceRoutes.payInvoice,
+        invoiceRoutes.verifyInvoicePayment
+    ];
 
-  const mismatch = await flutterwave.verifyTransaction({ ...transaction, amount: 101 });
-  assert.equal(mismatch.status, 'pending');
-  const missing = await flutterwave.verifyTransaction({ ...transaction, providerReference: 'missing' });
-  assert.equal(missing.status, 'pending');
-  assert.equal(flutterwave.verifyWebhookSignature(Buffer.from('{}'), 'test-hash'), true);
-  assert.equal(flutterwave.verifyWebhookSignature(Buffer.from('{}'), 'wrong'), false);
+    for (const operation of operations) {
+        await assertUnavailable(operation);
+    }
 
-  console.log('Payment service tests passed.');
+    console.log('Payment-unavailable and transaction-history tests passed.');
 })().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
+    console.error(error);
+    process.exitCode = 1;
 });

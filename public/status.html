@@ -94,8 +94,8 @@
         
         <div class="service-status">
             <div>
-                <strong>Payment Processors</strong>
-                <div class="small text-muted" id="pay-desc">Flutterwave Sync...</div>
+                <strong>Payment Checkout</strong>
+                <div class="small text-muted" id="pay-desc">Payment provider not configured</div>
             </div>
             <span class="status-indicator checking" id="status-payment"></span>
         </div>
@@ -154,7 +154,7 @@
                 // Update Indicators
                 updateIndicator('status-api', data.services.api, 'api-desc', 'Routing Operational');
                 updateIndicator('status-database', data.services.database, 'db-desc', data.services.database === 'online' ? 'MongoDB Atlas Connected' : 'Database Disconnected');
-                updateIndicator('status-payment', data.services.payment, 'pay-desc', 'Flutterwave Gateway Active');
+                updateIndicator('status-payment', data.services.payment, 'pay-desc', 'Unavailable until a payment provider is configured');
                 updateIndicator('status-vtu', data.services.vtu, 'vtu-desc', 'VTpass API Operational');
                 
                 // Update Global Text
@@ -162,7 +162,7 @@
                 if (Object.values(data.services).includes('offline')) {
                     globalText.innerText = "System Outage Detected";
                     globalText.style.color = "#ff4444";
-                } else if (Object.values(data.services).includes('degraded')) {
+                } else if (Object.values(data.services).includes('degraded') || Object.values(data.services).includes('disabled')) {
                     globalText.innerText = "Partial Degradation";
                     globalText.style.color = "#ffaa00";
                 } else {
@@ -177,8 +177,8 @@
                 document.getElementById('uptime-db-text').innerText = data.uptime.database + '%';
                 document.getElementById('uptime-db-bar').style.width = data.uptime.database + '%';
                 
-                document.getElementById('uptime-pay-text').innerText = data.uptime.payment + '%';
-                document.getElementById('uptime-pay-bar').style.width = data.uptime.payment + '%';
+                document.getElementById('uptime-pay-text').innerText = 'Unavailable';
+                document.getElementById('uptime-pay-bar').style.width = '0%';
 
             } else {
                 setAllOffline();
@@ -203,6 +203,10 @@
             el.classList.add('degraded');
             desc.innerText = 'Experiencing High Latency';
             desc.style.color = '#ffaa00';
+        } else if (status === 'disabled') {
+            el.classList.add('offline');
+            desc.innerText = successText;
+            desc.style.color = '#ff4444';
         } else {
             el.classList.add('offline');
             desc.innerText = 'Service Unavailable';

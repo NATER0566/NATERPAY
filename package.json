@@ -19,8 +19,7 @@
     "wallet",
     "vtu",
     "enterprise",
-    "nigeria",
-    "flutterwave"
+    "nigeria"
   ],
   "author": "NATERPAY",
   "license": "PROPRIETARY",
@@ -36,7 +35,6 @@
     "cloudinary": "^2.8.0",
     "dotenv": "^18.0.10",
     "fastify": "^5.12.8",
-    "fastify-raw-body": "^6.0.1",
     "ioredis": "^5.8.2",
     "joi": "^18.0.1",
     "jsonwebtoken": "^9.0.2",

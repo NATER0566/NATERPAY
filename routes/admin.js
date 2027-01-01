@@ -645,6 +645,12 @@ async function verifyTransaction(request, reply) {
         
         if (!tx) throw new Error('Transaction not found');
         if (tx.status === 'success') throw new Error('Transaction is already verified');
+        if (tx.provider && !['internal', 'system'].includes(tx.provider)) {
+            throw Object.assign(
+                new Error('External-provider transactions cannot be verified while payment-provider verification is unavailable.'),
+                { status: 503 }
+            );
+        }
 
         const txAmount = sanitizeAmount(tx.amount);
 

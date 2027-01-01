@@ -1,13 +1,9 @@
 const mongoose = require('mongoose');
 const Invoice = require('../models/Invoice');
-const Transaction = require('../models/Transaction');
-const Wallet = require('../models/Wallet');
 const User = require('../models/User');
 const crypto = require('crypto');
 const { Resend } = require('resend');
 const Joi = require('joi'); // [1] Strict Request Validation
-const flutterwave = require('../services/flutterwave');
-const { settleMerchantPayment } = require('../services/settlement');
 
 let resend = null;
 
@@ -60,12 +56,13 @@ function handleError(reply, error, defaultMessage = 'System error occurred.') {
 const redisClient = (Redis && process.env.REDIS_URL) ? new Redis(process.env.REDIS_URL) : null;
 const fallbackRateLimits = new Map();
 
-setInterval(() => {
+const rateLimitCleanup = setInterval(() => {
     const now = Date.now();
     for (const [key, data] of fallbackRateLimits.entries()) {
         if (now > data.resetTime) fallbackRateLimits.delete(key);
     }
 }, 60000);
+rateLimitCleanup.unref();
 
 async function checkRateLimit(request, action, limit = 20) {
     const identifier = request.user ? request.user._id : request.ip;
@@ -268,86 +265,17 @@ async function getInvoice(request, reply) {
    4. PAY INVOICE (ATOMIC DATABASE SESSION ENGINE)
 ============================================================================ */
 async function payInvoice(request, reply) {
-    try {
-        const schema = Joi.object({
-            paymentMethod: Joi.string().valid('card', 'banktransfer', 'ussd', 'opay').default('card'),
-            customerEmail: Joi.string().email().required(),
-            customerName: Joi.string().allow('', null),
-            customerPhone: Joi.string().allow('', null)
-        });
-        const { error, value } = schema.validate(request.body);
-        if (error) throw error;
-
-        const { invoiceId } = request.params;
-        const invoice = await Invoice.findOne({ invoiceId: sanitizeText(invoiceId) });
-        if (!invoice) throw { status: 404, message: 'Invoice not found' };
-        if (['paid', 'cancelled'].includes(invoice.status)) throw { status: 409, message: `Invoice is ${invoice.status}` };
-
-        const grossAmount = sanitizeAmount(invoice.total);
-        const platformFee = sanitizeAmount(grossAmount * 0.015);
-        const merchantCredit = sanitizeAmount(grossAmount - platformFee);
-        const reference = `NPI${Date.now()}${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
-        const transaction = await Transaction.create({
-            user: invoice.user,
-            type: 'invoice',
-            description: `Invoice payment: ${invoice.invoiceId}`,
-            amount: merchantCredit,
-            fee: platformFee,
-            balanceBefore: '0',
-            balanceAfter: '0',
-            status: 'pending',
-            provider: 'flutterwave',
-            providerReference: reference,
-            idempotencyKey: `inv_${reference}`,
-            invoiceDetails: { invoiceId: invoice.invoiceId, customerEmail: value.customerEmail, customerName: value.customerName || invoice.customerName },
-            metadata: { invoiceId: invoice.invoiceId, grossAmount, merchantCredit, currency: invoice.currency || 'NGN' },
-            ipAddress: request.ip,
-            userAgent: request.headers['user-agent']
-        });
-        try {
-            const initialized = await flutterwave.initializePayment({
-                amount: grossAmount,
-                currency: invoice.currency || 'NGN',
-                reference,
-                method: value.paymentMethod,
-                customer: { email: value.customerEmail, name: value.customerName || invoice.customerName, phonenumber: value.customerPhone },
-                redirectUrl: `${process.env.APP_URL || ''}/invoice-view.html?invoiceId=${encodeURIComponent(invoice.invoiceId)}&tx_ref=${encodeURIComponent(reference)}`
-            });
-            transaction.providerResponse = initialized.rawResponse || initialized;
-            await transaction.save({ validateBeforeSave: false });
-            return reply.send({ success: true, status: 'pending', paymentReference: reference, checkoutUrl: initialized.link });
-        } catch (gatewayError) {
-            if (gatewayError.code !== 'ECONNABORTED' && gatewayError.code !== 'ETIMEDOUT') {
-                transaction.status = 'failed';
-                await transaction.save({ validateBeforeSave: false });
-            }
-            throw gatewayError;
-        }
-    } catch (error) { handleError(reply, error, 'Failed to process invoice payment'); }
+    return reply.code(503).send({
+        success: false,
+        message: 'Invoice checkout is unavailable until a payment provider is configured.'
+    });
 }
 
 async function verifyInvoicePayment(request, reply) {
-    try {
-        const tx = await Transaction.findOne({
-            providerReference: request.query?.tx_ref,
-            type: 'invoice',
-            provider: 'flutterwave'
-        });
-        if (!tx || (tx.metadata?.get?.('invoiceId') || tx.metadata?.invoiceId) !== sanitizeText(request.params.invoiceId)) {
-            return reply.code(404).send({ success: false, message: 'Payment transaction not found.' });
-        }
-        if (tx.status === 'success') return reply.send({ success: true, status: 'success', transaction: tx });
-        const verification = await flutterwave.verifyTransaction(tx);
-        if (verification.status === 'success' && verification.verified) {
-            const settled = await settleMerchantPayment(tx._id, request);
-            return reply.send({ success: true, status: 'success', settled: settled.settled });
-        }
-        if (verification.status === 'failed' || verification.status === 'cancelled') {
-            tx.status = verification.status;
-            await tx.save({ validateBeforeSave: false });
-        }
-        return reply.send({ success: true, status: verification.status || 'pending' });
-    } catch (error) { return handleError(reply, error, 'Unable to verify invoice payment.'); }
+    return reply.code(503).send({
+        success: false,
+        message: 'Payment verification is unavailable until a payment provider is configured.'
+    });
 }
 
 /* ============================================================================

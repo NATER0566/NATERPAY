@@ -292,16 +292,16 @@
                     </div>
                 </div>
 
-                <div class="panel-header"><i class="fas fa-percentage"></i> Transaction Fee Policy</div>
-                <div class="helper-text mb-3 mt-neg-2">Choose how the NATER-PAY Central Fee Engine handles the gateway charges.</div>
+                <div class="panel-header"><i class="fas fa-percentage"></i> Future Checkout Fee Preference</div>
+                <div class="helper-text mb-3 mt-neg-2">This preference is saved with the product only. Checkout, charges, and settlement are unavailable until a payment provider is configured.</div>
                 <div class="fee-selector mb-4">
                     <div class="fee-card selected" id="fee-buyer" onclick="selectFeeMode('buyer')">
                         <h6>Charge Buyer</h6>
-                        <p>Buyer pays the fee at checkout. You receive your exact asking price.</p>
+                        <p>Save a preference for a future checkout; no buyer fee is currently charged.</p>
                     </div>
                     <div class="fee-card" id="fee-seller" onclick="selectFeeMode('seller')">
                         <h6>Absorb Fee</h6>
-                        <p>Buyer pays exact price. The processing fee is deducted from your payout.</p>
+                        <p>Save a preference for a future checkout; no processing fee or payout is currently applied.</p>
                     </div>
                 </div>
                 <input type="hidden" id="feePreference" value="buyer">
@@ -335,7 +335,7 @@
                 <div class="guide-icon"><i class="fas fa-store"></i></div>
                 <div class="guide-text">
                     <h4>1. Selling on the Global Marketplace</h4>
-                    <p>When you publish a product and set it to <strong>"Active"</strong>, it automatically appears on the NATER-PAY public marketplace. Anyone in the world can search for your product, view your cover image, and purchase it through our secure Flutterwave checkout.</p>
+                    <p>Active products can appear on the NATER-PAY public marketplace. Product listings and payment links remain available, but customer checkout is temporarily unavailable until a payment provider is configured.</p>
                 </div>
             </div>
 
@@ -351,7 +351,7 @@
                 <div class="guide-icon"><i class="fas fa-balance-scale"></i></div>
                 <div class="guide-text">
                     <h4>3. Understanding the Central Fee Engine</h4>
-                    <p>To process bank and card payments securely, the system applies a processing fee (Flutterwave Gateway + Platform Commission). You have two choices when creating a product:</p>
+                    <p>Payment processing fees and checkout are unavailable until a payment provider is configured. Product pricing settings can still be managed.</p>
                     <div class="guide-alert">
                         <strong>Charge Buyer (Recommended):</strong> If your product is ₦5,000, the buyer will be charged a little extra (e.g., ₦5,150) to cover the processing fees. <strong>You will receive exactly ₦5,000 in your wallet.</strong><br><br>
                         <strong>Absorb Fee:</strong> The buyer pays exactly ₦5,000. The system deducts the processing fees, and you receive the remainder (e.g., ₦4,850) in your wallet.
@@ -363,7 +363,7 @@
                 <div class="guide-icon"><i class="fas fa-money-check-alt"></i></div>
                 <div class="guide-text">
                     <h4>4. Getting Paid</h4>
-                    <p>As soon as a buyer completes a purchase, the Net Revenue is instantly deposited into your <strong>NATER-PAY Wallet</strong>. You can view your funds on the main Dashboard and request a withdrawal straight to your local bank account at any time.</p>
+                    <p>Payment-link products remain listed, but purchases are not accepted while checkout is unavailable. Existing wallet balances and transaction records are unchanged.</p>
                 </div>
             </div>
 
@@ -371,7 +371,7 @@
                 <div class="guide-icon"><i class="fas fa-link"></i></div>
                 <div class="guide-text">
                     <h4>5. Automated Digital Delivery (Redirect URL)</h4>
-                    <p>Selling an E-Book, Software, or private WhatsApp group link? Paste the link in the <strong>Redirect URL</strong> box when creating your product. The moment a buyer's payment is successful, our system will automatically redirect them to your file or group. You make sales while you sleep.</p>
+                    <p>You can continue managing product details and redirect URLs. Buyers will not be redirected by a purchase until checkout is available.</p>
                 </div>
             </div>
             

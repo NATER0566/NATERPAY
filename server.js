@@ -178,14 +178,6 @@ async function registerPlugins() {
         prefix: '/'
     });
 
-    // Flutterwave signature verification requires the exact raw JSON body.
-    // Keep this plugin scoped to routes that explicitly set config.rawBody=true.
-    await fastify.register(require('fastify-raw-body'), {
-        field: 'rawBody',
-        global: false,
-        encoding: 'utf8',
-        runFirst: true
-    });
 }
 
 // -----------------------------------------------------------------------------
@@ -229,11 +221,6 @@ function registerFeatureFlagHook() {
 // -----------------------------------------------------------------------------
 async function registerRoutes() {
     const auth = require('./middleware/auth');
-
-    // IMPORTANT: The former /api/settings/company-bank endpoint has been
-    // deliberately removed. It returned a hardcoded personal/company account
-    // number and must never be used as a substitute for a real Flutterwave
-    // virtual account.
 
     const authRoutes = require('./routes/auth');
     fastify.post('/api/auth/register', authRoutes.register);
@@ -326,15 +313,6 @@ async function registerRoutes() {
     fastify.post('/api/wallet/transfer', { preHandler: auth.authenticate }, walletRoutes.transfer);
     fastify.post('/api/wallet/set-pin', { preHandler: auth.authenticate }, walletRoutes.setPin);
     fastify.post('/api/wallet/verify-bank', { preHandler: auth.authenticate }, walletRoutes.resolveBankAccount);
-
-    // Flutterwave webhook: rawBody is captured before JSON parsing. The
-    // controller must verify request.rawBody against flutterwave-signature.
-    fastify.post('/api/wallet/webhook/flutterwave', {
-        config: { rawBody: true }
-    }, walletRoutes.handleFlutterwaveWebhook);
-    fastify.post('/api/webhooks/flutterwave', {
-        config: { rawBody: true }
-    }, walletRoutes.handleFlutterwaveWebhook);
 
     const vtuRoutes = require('./routes/vtu');
     fastify.post('/api/vtu/airtime', { preHandler: auth.authenticate }, vtuRoutes.buyAirtime);
@@ -547,18 +525,6 @@ function setupSocketIO(server) {
 // CRON JOBS
 // -----------------------------------------------------------------------------
 function startCronJobs() {
-    cron.schedule('*/5 * * * *', async () => {
-        try {
-            const reconciliationService = require('./services/reconciliation');
-
-            if (typeof reconciliationService.reconcileTransactions === 'function') {
-                await reconciliationService.reconcileTransactions();
-            }
-        } catch (error) {
-            logger.error('[CRON] Transaction reconciliation failed.', error);
-        }
-    });
-
     cron.schedule('0 0 * * *', async () => {
         try {
             const Ad = require('./models/Ad');

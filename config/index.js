@@ -39,8 +39,6 @@ const checkBool = (val, fallback = false) => {
 
 // ============================================================================
 // ENVIRONMENT VALIDATION
-// Flutterwave credentials are checked when payment operations are requested.
-// They remain optional at boot so health checks and the web server can start.
 // ============================================================================
 const optionalSecret = Joi.string().trim().allow('').optional();
 
@@ -67,14 +65,6 @@ const envVarsSchema = Joi.object({
     // Email
     RESEND_API_KEY: Joi.string().optional(),
     FROM_EMAIL: Joi.string().email().optional(),
-
-    // Flutterwave LIVE credentials
-    // Payment credentials are checked when a payment operation is requested.
-    // Their absence must not prevent health checks and the web server from booting.
-    FLUTTERWAVE_SECRET_KEY: optionalSecret,
-    FLUTTERWAVE_PUBLIC_KEY: optionalSecret,
-    FLUTTERWAVE_SECRET_HASH: optionalSecret,
-    FLUTTERWAVE_ENCRYPTION_KEY: optionalSecret,
 
     // NIN verification provider. Credentials are checked when KYC is requested.
     NIN_PROVIDER: Joi.string().valid('dojah', 'prembly').default('dojah'),
@@ -156,19 +146,7 @@ const config = {
         refreshExpiresIn: envVars.JWT_REFRESH_EXPIRES_IN
     },
 
-    payment: {
-        // Flutterwave is the active payment integration.
-        // This application is configured for LIVE mode.
-        flutterwave: {
-            mode: 'live',
-            baseUrl: 'https://api.flutterwave.com/v3',
-
-            secretKey: envVars.FLUTTERWAVE_SECRET_KEY,
-            publicKey: envVars.FLUTTERWAVE_PUBLIC_KEY,
-            secretHash: envVars.FLUTTERWAVE_SECRET_HASH,
-            encryptionKey: envVars.FLUTTERWAVE_ENCRYPTION_KEY,
-        }
-    },
+    payment: {},
 
     kyc: {
         nin: {
@@ -241,17 +219,5 @@ const config = {
 logger.info(
     '[CONFIG] Environment variables validated. Secret values masked.'
 );
-
-const missingFlutterwave = [
-    'FLUTTERWAVE_SECRET_KEY',
-    'FLUTTERWAVE_PUBLIC_KEY',
-    'FLUTTERWAVE_SECRET_HASH'
-].filter((name) => !envVars[name]);
-
-if (missingFlutterwave.length > 0) {
-    logger.warn(
-        `[CONFIG] Flutterwave is not fully configured. Missing: ${missingFlutterwave.join(', ')}.`
-    );
-}
 
 module.exports = config;
