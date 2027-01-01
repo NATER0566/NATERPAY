@@ -6,6 +6,8 @@
 (function () {
     'use strict';
 
+    const DEFAULT_PHONE_NOTE = 'Typing a phone number automatically detects and switches to its network.';
+
     const NETWORKS = {
         mtn: {
             key: 'mtn',
@@ -62,11 +64,17 @@
         { key: 'special', label: 'Special Offers' }
     ];
 
+    const PRICE_RANGES = [
+        { value: 'range:0-499.99', label: 'Under ₦500', min: 0, max: 499.99 },
+        { value: 'range:500-1500', label: '₦500 – ₦1,500', min: 500, max: 1500 },
+        { value: 'range:1500.01-5000', label: '₦1,501 – ₦5,000', min: 1500.01, max: 5000 },
+        { value: 'range:5000.01-99999999', label: 'Above ₦5,000', min: 5000.01, max: 99999999 }
+    ];
+
     let activeNetworkKey = 'mtn';
     let activeGloSource = 'all';
     let activeCategory = 'all';
-    let searchQuery = '';
-    let sortMode = 'provider';
+    let priceFilterMode = 'all'; // 'all' | 'sort:asc' | 'sort:desc' | 'range:min-max'
     let loadedPlans = [];
     let partialWarnings = [];
     let plansCache = {};
@@ -133,7 +141,7 @@
         txt.textContent = msg;
         el.hidden = false;
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { el.hidden = true; }, 2400);
+        toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
     }
 
     function sanitizeError(msg) {
@@ -184,11 +192,9 @@
         const amount = toNumber(raw.variation_amount);
         const code = String(raw.variation_code || '').trim();
 
-        // Data Volume
         const volMatch = name.match(/\b(\d+(?:\.\d+)?\s*(?:TB|GB|MB))(?:\s*\+\s*\d+(?:\.\d+)?\s*(?:TB|GB|MB|mins?|min))?/i);
         const volume = volMatch ? volMatch[0].replace(/\s+/g, ' ').trim() : name;
 
-        // Validity strictly from API data
         let validity = raw.validity ? String(raw.validity).trim() : '';
         if (!validity) {
             const valMatch = name.match(/\b(\d+\s*(?:days?|hrs?|hours?|weeks?|months?|years?)|24\s*hrs?|48\s*hrs?|daily|weekly|monthly|yearly|weekend|night)\b/i);
@@ -201,7 +207,6 @@
             }
         }
 
-        // Plan Type
         let planType = 'Data Plan';
         if (srcMeta.isBestValue) planType = 'Glo Best Value (SME)';
         else if (/\bsme\b/i.test(name)) planType = 'SME';
@@ -210,7 +215,6 @@
         else if (/\bgifting\b/i.test(name)) planType = 'Gifting';
         else if (/\bsocial\b/i.test(name)) planType = 'Social Bundle';
 
-        // Eligibility / Restrictions strictly from label
         const restrictions = [];
         if (/\bnight\b|11\s*pm|12\s*am|midnight/i.test(lower)) restrictions.push('Night only');
         if (/\bweekend\b|sat\s*[-&]\s*sun/i.test(lower)) restrictions.push('Weekend only');
@@ -224,7 +228,6 @@
         if (/\bauto[-\s]?renew\b/i.test(lower)) restrictions.push('Auto-renew');
         if (/\bone[-\s]?off\b/i.test(lower)) restrictions.push('One-off');
 
-        // Supported Categories
         const cats = new Set();
         if (/\bnight\b|11\s*pm|12\s*am|midnight|\b1\s*am\b|\b5\s*am\b|\b6\s*am\b/i.test(lower)) cats.add('night');
         if (/\bweekend\b|sat\s*[-&]\s*sun|saturday|sunday/i.test(lower)) cats.add('weekend');
@@ -483,6 +486,58 @@
     }
 
     /* ------------------------------------------------------------------
+       Price Order & Boundary Options (Only shows non-empty ranges)
+       ------------------------------------------------------------------ */
+    function renderPriceOptions() {
+        const select = document.getElementById('planPriceFilter');
+        if (!select) return;
+
+        const sourcePlans = getSourceFilteredPlans();
+        const availableRanges = PRICE_RANGES.filter((r) =>
+            sourcePlans.some((p) => p.amount >= r.min && p.amount <= r.max)
+        );
+
+        // Keep existing choice if still valid, else reset to 'all'
+        const validValues = new Set(['all', 'sort:asc', 'sort:desc', ...availableRanges.map((r) => r.value)]);
+        if (!validValues.has(priceFilterMode)) {
+            priceFilterMode = 'all';
+        }
+
+        select.textContent = '';
+
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = 'all';
+        defaultOpt.textContent = 'Select price order or range';
+        select.appendChild(defaultOpt);
+
+        const sortGroup = document.createElement('optgroup');
+        sortGroup.label = 'Sort by Price';
+        const ascOpt = document.createElement('option');
+        ascOpt.value = 'sort:asc';
+        ascOpt.textContent = 'Lowest price first';
+        const descOpt = document.createElement('option');
+        descOpt.value = 'sort:desc';
+        descOpt.textContent = 'Highest price first';
+        sortGroup.append(ascOpt, descOpt);
+        select.appendChild(sortGroup);
+
+        if (availableRanges.length > 0) {
+            const rangeGroup = document.createElement('optgroup');
+            rangeGroup.label = 'Price Range';
+            availableRanges.forEach((r) => {
+                const count = sourcePlans.filter((p) => p.amount >= r.min && p.amount <= r.max).length;
+                const opt = document.createElement('option');
+                opt.value = r.value;
+                opt.textContent = `${r.label} (${count})`;
+                rangeGroup.appendChild(opt);
+            });
+            select.appendChild(rangeGroup);
+        }
+
+        select.value = priceFilterMode;
+    }
+
+    /* ------------------------------------------------------------------
        Plans Rendering (Strict Single-Network Focus)
        ------------------------------------------------------------------ */
     function renderNetworkBanner() {
@@ -582,20 +637,23 @@
         if (activeCategory !== 'all') {
             list = list.filter((p) => p.categories.includes(activeCategory));
         }
-        if (searchQuery) {
-            const q = searchQuery.toLowerCase();
-            list = list.filter((p) =>
-                p.name.toLowerCase().includes(q) ||
-                p.volume.toLowerCase().includes(q) ||
-                p.validity.toLowerCase().includes(q) ||
-                String(p.amount).includes(q)
-            );
+
+        // Apply price boundary filter if chosen
+        if (priceFilterMode.startsWith('range:')) {
+            const rangeDef = PRICE_RANGES.find((r) => r.value === priceFilterMode);
+            if (rangeDef) {
+                list = list.filter((p) => p.amount >= rangeDef.min && p.amount <= rangeDef.max);
+            }
         }
 
         list = list.slice();
-        if (sortMode === 'price-asc') list.sort((a, b) => a.amount - b.amount);
-        else if (sortMode === 'price-desc') list.sort((a, b) => b.amount - a.amount);
-        else if (activeNetworkKey === 'glo' && activeGloSource === 'all') {
+        if (priceFilterMode === 'sort:asc') {
+            list.sort((a, b) => a.amount - b.amount);
+        } else if (priceFilterMode === 'sort:desc') {
+            list.sort((a, b) => b.amount - a.amount);
+        } else if (priceFilterMode.startsWith('range:')) {
+            list.sort((a, b) => a.amount - b.amount);
+        } else if (activeNetworkKey === 'glo' && activeGloSource === 'all') {
             list.sort((a, b) => (b.isBestValue ? 1 : 0) - (a.isBestValue ? 1 : 0) || a.originalIndex - b.originalIndex);
         } else {
             list.sort((a, b) => a.originalIndex - b.originalIndex);
@@ -611,22 +669,22 @@
             card.className = 'np-state-card';
             card.innerHTML = '<i class="fas fa-box-open" aria-hidden="true"></i>';
             const h3 = document.createElement('h3');
-            h3.textContent = searchQuery ? 'No matching plans' : 'No plans available';
+            h3.textContent = 'No matching plans';
             const p = document.createElement('p');
-            p.textContent = searchQuery
-                ? `No ${net.name} plan matched "${searchQuery}".`
+            p.textContent = (priceFilterMode !== 'all' || activeCategory !== 'all')
+                ? `No ${net.name} plan matches this category and price filter.`
                 : `No ${net.name} plans were returned by the provider right now.`;
             card.append(h3, p);
 
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'np-btn np-btn--outline np-btn--sm';
-            if (searchQuery || activeCategory !== 'all') {
-                btn.textContent = 'Clear Filters';
+            if (priceFilterMode !== 'all' || activeCategory !== 'all') {
+                btn.textContent = 'Reset Filters';
                 btn.addEventListener('click', () => {
-                    searchQuery = '';
+                    priceFilterMode = 'all';
                     activeCategory = 'all';
-                    document.getElementById('planSearch').value = '';
+                    renderPriceOptions();
                     renderCategories();
                     renderPlansGrid();
                 });
@@ -776,6 +834,7 @@
             loadedPlans = plansCache[networkKey].plans;
             partialWarnings = plansCache[networkKey].warnings;
             renderNetworkBanner();
+            renderPriceOptions();
             renderCategories();
             renderPlansGrid();
             return;
@@ -821,6 +880,7 @@
             partialWarnings = warnings;
 
             renderNetworkBanner();
+            renderPriceOptions();
             renderCategories();
             renderPlansGrid();
         } catch (_) {
@@ -1089,7 +1149,6 @@
         closeBtn.addEventListener('click', () => setSidebar(false));
         backdrop.addEventListener('click', () => setSidebar(false));
 
-        // Sidebar network switch buttons
         document.querySelectorAll('[data-net-tab]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 selectNetwork(btn.dataset.netTab, 'all');
@@ -1178,6 +1237,7 @@
             activeGloSource = activeGloSource === 'best-value' ? 'all' : 'best-value';
             activeCategory = 'all';
             renderNetworkBanner();
+            renderPriceOptions();
             renderCategories();
             renderPlansGrid();
         });
@@ -1187,35 +1247,34 @@
                 activeGloSource = tab.dataset.gloSource;
                 activeCategory = 'all';
                 renderNetworkBanner();
+                renderPriceOptions();
                 renderCategories();
                 renderPlansGrid();
             });
         });
 
         const quickPhone = document.getElementById('quickPhone');
-        const phoneHint = document.getElementById('quickPhoneStatus');
+        const phoneNote = document.getElementById('quickPhoneStatus');
         quickPhone.addEventListener('input', () => {
             quickPhone.value = quickPhone.value.replace(/\D/g, '').slice(0, 11);
             const detected = detectNetwork(quickPhone.value);
             if (detected && detected !== activeNetworkKey) {
+                const netName = NETWORKS[detected].name;
                 selectNetwork(detected, 'all');
-                phoneHint.textContent = `Switched to ${NETWORKS[detected].name}`;
-                phoneHint.hidden = false;
-                showToast(`Switched to ${NETWORKS[detected].name}`);
+                phoneNote.textContent = `Detected ${netName} number — switched to ${netName} plans.`;
+                phoneNote.classList.add('is-detected');
+                showToast(`Detected ${netName} — switched plans`);
             } else if (detected) {
-                phoneHint.textContent = `${NETWORKS[detected].name} number`;
-                phoneHint.hidden = false;
+                phoneNote.textContent = `Detected ${NETWORKS[detected].name} number.`;
+                phoneNote.classList.add('is-detected');
             } else {
-                phoneHint.hidden = true;
+                phoneNote.textContent = DEFAULT_PHONE_NOTE;
+                phoneNote.classList.remove('is-detected');
             }
         });
 
-        document.getElementById('planSearch').addEventListener('input', (e) => {
-            searchQuery = e.target.value.trim();
-            renderPlansGrid();
-        });
-        document.getElementById('planSort').addEventListener('change', (e) => {
-            sortMode = e.target.value;
+        document.getElementById('planPriceFilter').addEventListener('change', (e) => {
+            priceFilterMode = e.target.value;
             renderPlansGrid();
         });
 
@@ -1246,7 +1305,6 @@
             if (e.target.id === 'resultModalOverlay') closeResultModal();
         });
 
-        // Support deep-links (e.g. data.html?network=glo&view=best-value)
         const params = new URLSearchParams(window.location.search);
         const rawNet = (params.get('network') || '').toLowerCase();
         const view = (params.get('view') || '').toLowerCase();
