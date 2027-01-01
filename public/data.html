@@ -311,32 +311,27 @@
                     </div>
                 </section>
 
-                <!-- Phone + Search + Sort -->
-                <section class="np-toolbar" aria-label="Phone number and filters">
-                    <div class="np-field np-field--phone">
+                <!-- Phone Number (with visible auto-detect note) + Price Filter/Order -->
+                <section class="np-toolbar" aria-label="Phone number and price options">
+                    <div class="np-field">
                         <label for="quickPhone">Phone Number</label>
                         <div class="np-input-wrap">
                             <i class="fas fa-phone" aria-hidden="true"></i>
                             <input id="quickPhone" class="np-input np-input--icon" type="tel" inputmode="numeric" maxlength="11" placeholder="e.g. 08012345678" autocomplete="tel">
                         </div>
-                        <span id="quickPhoneStatus" class="np-phone-hint" hidden></span>
+                        <p id="quickPhoneStatus" class="np-field-note" aria-live="polite">
+                            Typing a phone number automatically detects and switches to its network.
+                        </p>
                     </div>
 
                     <div class="np-field">
-                        <label for="planSearch">Search</label>
-                        <div class="np-input-wrap">
-                            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-                            <input id="planSearch" class="np-input np-input--icon" type="search" placeholder="e.g. 1GB, 30 days">
-                        </div>
-                    </div>
-
-                    <div class="np-field">
-                        <label for="planSort">Sort</label>
-                        <select id="planSort" class="np-select">
-                            <option value="provider">Default</option>
-                            <option value="price-asc">Lowest Price</option>
-                            <option value="price-desc">Highest Price</option>
+                        <label for="planPriceFilter">Sort or Filter by Price</label>
+                        <select id="planPriceFilter" class="np-select">
+                            <option value="all">Select price order or range</option>
                         </select>
+                        <p class="np-field-note">
+                            Sort plans from lowest to highest, or pick a price boundary.
+                        </p>
                     </div>
                 </section>
 
@@ -351,7 +346,7 @@
                     <span id="plansSourceNote"></span>
                 </div>
 
-                <!-- Plans Grid -->
+                <!-- Plans Grid (2 cols on mobile, 3 cols on desktop) -->
                 <section id="plansGrid" class="np-plans-grid" aria-live="polite">
                     <div class="np-state-card">
                         <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
@@ -365,7 +360,7 @@
                         <i class="fas fa-bolt" aria-hidden="true"></i>
                         <div>
                             <strong>Instant Delivery</strong>
-                            <span>Check Transactions if an order stays pending.</span>
+                            <span>Check History if an order stays pending.</span>
                         </div>
                     </div>
                     <div class="np-info-item">
@@ -384,11 +379,12 @@
                     </div>
                 </section>
 
-                <!-- Collapsible Note (Keeps page uncluttered) -->
+                <!-- Collapsible Notes -->
                 <details class="np-notes">
                     <summary>How to buy &amp; plan notes</summary>
                     <ul>
-                        <li>Pick a network, choose a plan, tap <strong>Buy Now</strong>, confirm the recipient number, and enter your 4-digit PIN.</li>
+                        <li>Enter a phone number to auto-detect its network, or tap a network button above.</li>
+                        <li>Choose a plan, tap <strong>Buy Now</strong>, confirm the number, and enter your 4-digit PIN.</li>
                         <li>Review plan labels carefully for validity, Night/Weekend hours, or app-only restrictions (like Social bundles).</li>
                         <li>If a number was ported to another network, confirm the selected network before paying.</li>
                     </ul>
