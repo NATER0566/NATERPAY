@@ -301,6 +301,8 @@ async function registerRoutes() {
     const walletRoutes = require('./routes/wallet');
     fastify.get('/api/wallet', { preHandler: auth.authenticate }, walletRoutes.getWallet);
     fastify.get('/api/wallet/virtual-account', { preHandler: auth.authenticate }, walletRoutes.getVirtualAccount);
+    fastify.post('/api/wallet/virtual-account', { preHandler: auth.authenticate }, walletRoutes.createVirtualAccount);
+    fastify.get('/api/wallet/funding-history', { preHandler: auth.authenticate }, walletRoutes.getFundingHistory);
     fastify.post('/api/wallet/fund', { preHandler: auth.authenticate }, walletRoutes.fundWallet);
     fastify.post('/api/wallet/fund-manual', { preHandler: auth.authenticate }, walletRoutes.fundManualWallet);
     fastify.post('/api/wallet/verify', { preHandler: auth.authenticate }, walletRoutes.verifyFunding);
@@ -313,6 +315,33 @@ async function registerRoutes() {
     fastify.post('/api/wallet/transfer', { preHandler: auth.authenticate }, walletRoutes.transfer);
     fastify.post('/api/wallet/set-pin', { preHandler: auth.authenticate }, walletRoutes.setPin);
     fastify.post('/api/wallet/verify-bank', { preHandler: auth.authenticate }, walletRoutes.resolveBankAccount);
+
+    // Redirect legacy fund.html URL after removing public/fund.html
+    fastify.get('/fund.html', async (_request, reply) => {
+        return reply.code(301).redirect('/fund-wallet.html');
+    });
+
+    // Encapsulated Fastify scope so raw-body JSON parsing applies ONLY to PocketFi webhooks.
+    // No customer JWT auth; authenticity is verified via HMAC-SHA512 signature.
+    await fastify.register(async function pocketfiWebhookScope(instance) {
+        instance.removeContentTypeParser('application/json');
+        instance.addContentTypeParser(
+            'application/json',
+            { parseAs: 'buffer' },
+            (req, body, done) => {
+                req.rawBody = body;
+                try {
+                    const text = body.toString('utf8').trim();
+                    done(null, text ? JSON.parse(text) : {});
+                } catch (err) {
+                    err.statusCode = 400;
+                    done(err, undefined);
+                }
+            }
+        );
+
+        instance.post('/webhook/pocketfi', walletRoutes.pocketfiWebhook);
+    });
 
     const vtuRoutes = require('./routes/vtu');
     fastify.post('/api/vtu/airtime', { preHandler: auth.authenticate }, vtuRoutes.buyAirtime);
