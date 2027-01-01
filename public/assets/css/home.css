@@ -1,0 +1,949 @@
+/* ==========================================================================
+   NATERPAY — Public Homepage Sections
+   Clean enterprise fintech layout without clutter or unverified claims.
+   ========================================================================== */
+
+/* Hero Section */
+.np-hero {
+    background: linear-gradient(155deg, var(--np-navy-deep) 0%, var(--np-navy) 62%, #0B3A7F 100%);
+    color: var(--np-bg);
+    padding-block: clamp(3rem, 6.5vw, 5.75rem);
+    position: relative;
+    overflow: hidden;
+}
+
+.np-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 70% at 70% 45%, #000 10%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 70% 45%, #000 10%, transparent 75%);
+    pointer-events: none;
+}
+
+.np-hero::after {
+    content: "";
+    position: absolute;
+    right: -120px;
+    top: -120px;
+    width: 460px;
+    height: 460px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(19, 184, 91, 0.18) 0%, transparent 68%);
+    pointer-events: none;
+}
+
+.np-hero__grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+    gap: clamp(2.25rem, 5vw, 4rem);
+    align-items: center;
+}
+
+.np-hero__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.38rem 0.9rem;
+    border-radius: var(--np-radius-pill);
+    background-color: rgba(19, 184, 91, 0.16);
+    border: 1px solid rgba(19, 184, 91, 0.42);
+    color: #6AF0A2;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+}
+
+.np-hero__badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--np-green);
+    flex-shrink: 0;
+}
+
+.np-hero__title {
+    color: #FFFFFF;
+    font-size: clamp(2.15rem, 4.8vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.2rem;
+}
+
+.np-hero__title span {
+    color: #36D87B;
+}
+
+.np-hero__desc {
+    color: rgba(247, 250, 252, 0.88);
+    font-size: clamp(1rem, 1.55vw, 1.15rem);
+    line-height: 1.72;
+    max-width: 560px;
+    margin-bottom: 2rem;
+}
+
+.np-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-bottom: 1.8rem;
+}
+
+.np-hero__services-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 0.95rem;
+    color: rgba(247, 250, 252, 0.78);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(247, 250, 252, 0.14);
+}
+
+.np-hero__services-strip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.np-hero__services-strip i {
+    color: #36D87B;
+    font-size: 0.78rem;
+}
+
+/* Hero Product Interface Preview Card (Illustrative Layout Only — No Fake Metrics) */
+.np-hero__visual {
+    min-width: 0;
+}
+
+.np-preview-card {
+    background-color: var(--np-surface);
+    color: var(--np-text);
+    border-radius: var(--np-radius-xl);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 28px 65px rgba(3, 15, 38, 0.42);
+    overflow: hidden;
+}
+
+.np-preview-card__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.9rem 1.25rem;
+    background-color: var(--np-surface-alt);
+    border-bottom: 1px solid var(--np-border);
+}
+
+.np-preview-card__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--np-font-heading);
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--np-navy);
+}
+
+.np-preview-card__brand img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+
+.np-preview-card__tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--np-text-muted);
+    background-color: var(--np-surface);
+    border: 1px solid var(--np-border);
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--np-radius-pill);
+    white-space: nowrap;
+}
+
+.np-preview-card__body {
+    padding: 1.35rem;
+}
+
+.np-preview-card__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.np-preview-card__heading h2 {
+    font-size: 1rem;
+    color: var(--np-navy);
+}
+
+.np-preview-card__heading span {
+    font-size: 0.78rem;
+    color: var(--np-green-text);
+    font-weight: 600;
+}
+
+.np-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.np-preview-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem;
+    border-radius: var(--np-radius-md);
+    background-color: var(--np-bg);
+    border: 1px solid var(--np-border);
+    min-width: 0;
+}
+
+.np-preview-tile__icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--np-navy-tint);
+    color: var(--np-navy);
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.np-preview-tile--green .np-preview-tile__icon {
+    background-color: var(--np-green-tint);
+    color: var(--np-green-text);
+}
+
+.np-preview-tile__text {
+    min-width: 0;
+}
+
+.np-preview-tile__title {
+    font-family: var(--np-font-heading);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--np-navy);
+    line-height: 1.25;
+}
+
+.np-preview-tile__sub {
+    font-size: 0.76rem;
+    color: var(--np-text-muted);
+    line-height: 1.3;
+}
+
+.np-preview-status {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.95rem 1rem;
+    border-radius: var(--np-radius-md);
+    background-color: var(--np-navy-deep);
+    color: #FFFFFF;
+}
+
+.np-preview-status__icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background-color: rgba(19, 184, 91, 0.2);
+    color: #5CE596;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.np-preview-status__content {
+    min-width: 0;
+}
+
+.np-preview-status__title {
+    font-family: var(--np-font-heading);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-bottom: 0.15rem;
+}
+
+.np-preview-status__desc {
+    font-size: 0.78rem;
+    color: rgba(247, 250, 252, 0.78);
+    line-height: 1.4;
+}
+
+/* ==========================================================================
+   Services Grid
+   ========================================================================== */
+.np-services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.35rem;
+}
+
+.np-service-card {
+    background-color: var(--np-surface);
+    border: 1px solid var(--np-border);
+    border-radius: var(--np-radius-lg);
+    padding: 1.7rem;
+    box-shadow: var(--np-shadow-xs);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    min-width: 0;
+    transition: transform var(--np-transition), box-shadow var(--np-transition), border-color var(--np-transition);
+}
+
+.np-service-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--np-shadow-md);
+    border-color: var(--np-green-border);
+}
+
+.np-icon-box {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--np-navy-tint);
+    color: var(--np-navy);
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    transition: background-color var(--np-transition), color var(--np-transition);
+}
+
+.np-service-card:hover .np-icon-box {
+    background-color: var(--np-green-tint);
+    color: var(--np-green-text);
+}
+
+.np-icon-box--green {
+    background-color: var(--np-green-tint);
+    color: var(--np-green-text);
+}
+
+.np-icon-box--on-dark {
+    background-color: rgba(19, 184, 91, 0.16);
+    border: 1px solid rgba(19, 184, 91, 0.32);
+    color: #5CE596;
+}
+
+.np-service-card__title {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--np-navy);
+}
+
+.np-service-card__desc {
+    font-size: 0.94rem;
+    color: var(--np-text-muted);
+    line-height: 1.65;
+}
+
+/* ==========================================================================
+   Benefits / Why Choose NATERPAY
+   ========================================================================== */
+.np-benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.np-benefit-card {
+    background-color: var(--np-bg);
+    border: 1px solid var(--np-border);
+    border-radius: var(--np-radius-lg);
+    padding: 1.45rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    min-width: 0;
+    transition: border-color var(--np-transition), background-color var(--np-transition);
+}
+
+.np-benefit-card:hover {
+    border-color: var(--np-navy-border);
+    background-color: var(--np-surface);
+}
+
+.np-benefit-card__icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background-color: var(--np-green-tint);
+    color: var(--np-green-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.np-benefit-card__content {
+    min-width: 0;
+}
+
+.np-benefit-card__title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--np-navy);
+    margin-bottom: 0.3rem;
+}
+
+.np-benefit-card__desc {
+    font-size: 0.9rem;
+    color: var(--np-text-muted);
+    line-height: 1.6;
+}
+
+.np-benefit-card--wide {
+    grid-column: span 3;
+    background: linear-gradient(120deg, var(--np-surface) 0%, #F0F9F4 100%);
+    border-color: var(--np-green-border);
+    align-items: center;
+}
+
+/* ==========================================================================
+   User-Level Discounts Section
+   ========================================================================== */
+.np-discount-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(2rem, 4vw, 3.25rem);
+    align-items: center;
+    background-color: var(--np-surface);
+    border: 1px solid var(--np-border);
+    border-radius: var(--np-radius-xl);
+    padding: clamp(1.75rem, 4vw, 3rem);
+    box-shadow: var(--np-shadow-sm);
+}
+
+.np-discount-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-top: 1.4rem;
+    margin-bottom: 1.65rem;
+    padding: 1rem 1.15rem;
+    border-radius: var(--np-radius-md);
+    background-color: var(--np-info-bg);
+    border: 1px solid var(--np-info-border);
+    color: var(--np-navy);
+    font-size: 0.93rem;
+    line-height: 1.55;
+}
+
+.np-discount-callout i {
+    color: var(--np-navy);
+    margin-top: 0.2rem;
+    flex-shrink: 0;
+}
+
+.np-discount-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.np-discount-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.95rem;
+    padding: 1.05rem 1.15rem;
+    border-radius: var(--np-radius-md);
+    background-color: var(--np-bg);
+    border: 1px solid var(--np-border);
+    position: relative;
+}
+
+.np-discount-step__badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background-color: var(--np-navy);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 800;
+    font-family: var(--np-font-heading);
+    flex-shrink: 0;
+}
+
+.np-discount-step--accent .np-discount-step__badge {
+    background-color: var(--np-green);
+    color: var(--np-navy-deep);
+}
+
+.np-discount-step h3 {
+    font-size: 0.98rem;
+    margin-bottom: 0.2rem;
+}
+
+.np-discount-step p {
+    font-size: 0.875rem;
+    color: var(--np-text-muted);
+    line-height: 1.55;
+}
+
+.np-discount-note {
+    margin-top: 0.75rem;
+    font-size: 0.82rem;
+    color: var(--np-text-muted);
+}
+
+/* ==========================================================================
+   How It Works (3-Step Process)
+   ========================================================================== */
+.np-steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    position: relative;
+}
+
+.np-step-card {
+    background-color: var(--np-surface);
+    border: 1px solid var(--np-border);
+    border-radius: var(--np-radius-lg);
+    padding: 1.85rem 1.6rem;
+    box-shadow: var(--np-shadow-xs);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    min-width: 0;
+}
+
+.np-step-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.35rem;
+}
+
+.np-step-card__num {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background-color: var(--np-navy);
+    color: #FFFFFF;
+    font-family: var(--np-font-heading);
+    font-weight: 800;
+    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.np-step-card__icon {
+    color: var(--np-green-text);
+    font-size: 1.35rem;
+}
+
+.np-step-card__title {
+    font-size: 1.15rem;
+    color: var(--np-navy);
+}
+
+.np-step-card__desc {
+    font-size: 0.94rem;
+    color: var(--np-text-muted);
+    line-height: 1.65;
+}
+
+/* ==========================================================================
+   Security & Reliability Section
+   ========================================================================== */
+.np-security-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.np-security-card {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--np-radius-lg);
+    padding: 1.55rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    transition: background-color var(--np-transition), border-color var(--np-transition);
+}
+
+.np-security-card:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    border-color: rgba(19, 184, 91, 0.45);
+}
+
+.np-security-card__title {
+    font-size: 1.05rem;
+    color: #FFFFFF;
+}
+
+.np-security-card__desc {
+    font-size: 0.92rem;
+    color: rgba(247, 250, 252, 0.80);
+    line-height: 1.65;
+}
+
+/* ==========================================================================
+   Dynamic CMS Announcements Slideshow (Preserves /api/slides & audio guard)
+   ========================================================================== */
+.np-updates-section[hidden] {
+    display: none;
+}
+
+.np-slide-shell {
+    max-width: 880px;
+    margin-inline: auto;
+    background-color: var(--np-surface);
+    border: 1px solid var(--np-border);
+    border-radius: var(--np-radius-xl);
+    overflow: hidden;
+    box-shadow: var(--np-shadow-md);
+}
+
+.np-slide-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--np-border);
+    text-align: center;
+}
+
+.np-slide-header h3 {
+    font-size: 1.25rem;
+    color: var(--np-navy);
+    margin-bottom: 0.3rem;
+}
+
+.np-slide-header p {
+    font-size: 0.94rem;
+    color: var(--np-text-muted);
+}
+
+.np-slide-viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 440px;
+    background-color: var(--np-navy-deep);
+    overflow: hidden;
+}
+
+.np-slide-item {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.np-slide-item.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 2;
+}
+
+.np-slide-media {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.np-slide-text-only {
+    padding: clamp(1.75rem, 4vw, 3rem);
+    text-align: center;
+    color: #FFFFFF;
+    background: linear-gradient(145deg, var(--np-navy-deep), var(--np-navy));
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.np-slide-text-only h3 {
+    color: #FFFFFF;
+    font-size: clamp(1.3rem, 2.8vw, 2rem);
+}
+
+.np-slide-text-only p {
+    color: rgba(247, 250, 252, 0.86);
+    max-width: 580px;
+    font-size: clamp(0.95rem, 1.5vw, 1.08rem);
+}
+
+.np-slide-sound-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 12;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--np-radius-pill);
+    background-color: rgba(5, 27, 62, 0.88);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    font-size: 0.78rem;
+    font-weight: 700;
+    backdrop-filter: blur(8px);
+}
+
+.np-slide-sound-btn.is-unmuted {
+    background-color: var(--np-green);
+    color: var(--np-navy-deep);
+    border-color: transparent;
+}
+
+.np-slide-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.92);
+    color: var(--np-navy);
+    border: 1px solid var(--np-border);
+    box-shadow: var(--np-shadow-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color var(--np-transition), transform var(--np-transition);
+}
+
+.np-slide-nav:hover {
+    background-color: var(--np-navy);
+    color: #FFFFFF;
+}
+
+.np-slide-nav--prev { left: 14px; }
+.np-slide-nav--next { right: 14px; }
+
+.np-slide-footer {
+    padding: 1rem 1.5rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    background-color: var(--np-surface);
+    border-top: 1px solid var(--np-border);
+}
+
+.np-slide-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.np-slide-dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border-radius: 50%;
+    border: none;
+    background-color: var(--np-border-strong);
+    transition: transform var(--np-transition), background-color var(--np-transition), width var(--np-transition);
+}
+
+.np-slide-dot.is-active {
+    width: 26px;
+    border-radius: 999px;
+    background-color: var(--np-green);
+}
+
+/* ==========================================================================
+   FAQ Accordion
+   ========================================================================== */
+.np-faq-list {
+    max-width: 820px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.np-faq-item {
+    background-color: var(--np-surface);
+    border: 1px solid var(--np-border);
+    border-radius: var(--np-radius-md);
+    overflow: hidden;
+    transition: border-color var(--np-transition), box-shadow var(--np-transition);
+}
+
+.np-faq-item.is-open {
+    border-color: var(--np-navy-border);
+    box-shadow: var(--np-shadow-sm);
+}
+
+.np-faq-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.15rem 1.35rem;
+    background: transparent;
+    border: none;
+    text-align: left;
+    font-family: var(--np-font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--np-navy);
+    line-height: 1.4;
+}
+
+.np-faq-trigger i {
+    color: var(--np-green-text);
+    font-size: 0.9rem;
+    flex-shrink: 0;
+    transition: transform 0.25s var(--np-ease);
+}
+
+.np-faq-item.is-open .np-faq-trigger i {
+    transform: rotate(180deg);
+}
+
+.np-faq-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.28s var(--np-ease);
+}
+
+.np-faq-item.is-open .np-faq-panel {
+    grid-template-rows: 1fr;
+}
+
+.np-faq-panel__inner {
+    overflow: hidden;
+}
+
+.np-faq-answer {
+    padding: 0 1.35rem 1.25rem;
+    font-size: 0.95rem;
+    color: var(--np-text-muted);
+    line-height: 1.7;
+}
+
+/* ==========================================================================
+   Contact & Support Section + Final CTA
+   ========================================================================== */
+.np-contact-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.35rem;
+    max-width: 820px;
+    margin-inline: auto;
+}
+
+.np-contact-card {
+    background-color: var(--np-surface);
+    border: 1px solid var(--np-border);
+    border-radius: var(--np-radius-lg);
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+    box-shadow: var(--np-shadow-xs);
+    min-width: 0;
+    transition: border-color var(--np-transition), box-shadow var(--np-transition), transform var(--np-transition);
+}
+
+.np-contact-card:hover {
+    border-color: var(--np-green-border);
+    box-shadow: var(--np-shadow-md);
+    transform: translateY(-2px);
+}
+
+.np-contact-card__title {
+    font-size: 1.1rem;
+    color: var(--np-navy);
+}
+
+.np-contact-card__value {
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--np-text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.np-contact-card__desc {
+    font-size: 0.9rem;
+    color: var(--np-text-muted);
+    line-height: 1.6;
+}
+
+.np-contact-card .np-btn {
+    margin-top: auto;
+}
+
+.np-cta-band {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    background: linear-gradient(135deg, var(--np-navy-deep) 0%, var(--np-navy) 100%);
+    color: #FFFFFF;
+    border-radius: var(--np-radius-xl);
+    padding: clamp(2rem, 4.5vw, 3.25rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.75rem;
+    box-shadow: var(--np-shadow-md);
+}
+
+.np-cta-band__copy {
+    max-width: 580px;
+}
+
+.np-cta-band__copy h2 {
+    color: #FFFFFF;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    margin-bottom: 0.55rem;
+}
+
+.np-cta-band__copy p {
+    color: rgba(247, 250, 252, 0.84);
+    font-size: 0.98rem;
+}
+
+.np-cta-band__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
