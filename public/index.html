@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="dynamicTitle">NATERPAY | Payments Made Simple</title>
+    <meta name="description" content="Your convenient platform for airtime, mobile data, electricity bills, cable TV subscriptions, examination pins and other essential digital services.">
+    <meta name="theme-color" content="#082B61">
+
+    <!-- Webpushr Tracking Code (Homepage) -->
+    <script>
+        (function(w,d,s,id){
+            if(typeof(w.webpushr)!=='undefined') return;
+            w.webpushr=w.webpushr||function(){(w.webpushr.q=w.webpushr.q||[]).push(arguments)};
+            var js,fjs=d.getElementsByTagName(s)[0];
+            js=d.createElement(s);js.id=id;js.async=1;
+            js.src='https://cdn.webpushr.com/app.min.js';
+            fjs.parentNode.appendChild(js);
+        }(window,document,'script','webpushr-jssdk'));
+        webpushr('setup',{'key':'BMP5AjxSs8zZEgsjRdAdTE0Hh93RATW7aLO1EI7_zQJFfsCnTXcJcPzcscovinwPgF4N7X6DshMC-oKCbp1-rQs'});
+    </script>
+    <!-- End Webpushr Tracking Code -->
+
+    <!-- Existing Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4661775522120249" crossorigin="anonymous"></script>
+
+    <link rel="icon" type="image/png" href="assets/images/naterpay-favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <link rel="stylesheet" href="assets/css/global.css">
+    <link rel="stylesheet" href="assets/css/home.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+
+    <script src="/socket.io/socket.io.js" defer></script>
+</head>
+<body data-page="home">
+    <a class="skip-link" href="#mainContent">Skip to main content</a>
+
+    <!-- Navigation Bar -->
+    <header class="np-header">
+        <div class="np-container np-header__inner">
+            <a href="#home" class="np-brand" aria-label="NATERPAY Home">
+                <img
+                    id="adminLogo"
+                    data-brand-logo
+                    src="assets/images/naterpay-mark.png"
+                    alt="NATERPAY logo"
+                    class="np-brand__mark"
+                    width="38"
+                    height="38"
+                    onerror="this.onerror=null;this.src='logopay.jpg.jpg';"
+                >
+                <span id="siteBranding" data-brand-text class="np-brand__text">NATER<span class="brand-accent">PAY</span></span>
+            </a>
+
+            <nav class="np-nav" aria-label="Primary navigation">
+                <a href="#home" class="np-nav__link is-active">Home</a>
+                <a href="#services" class="np-nav__link">Services</a>
+                <a href="#how-it-works" class="np-nav__link">How It Works</a>
+                <a href="#benefits" class="np-nav__link">Benefits</a>
+                <a href="#faqs" class="np-nav__link">FAQs</a>
+                <a href="#contact" class="np-nav__link">Contact</a>
+            </nav>
+
+            <div class="np-header__actions">
+                <a href="/login.html" class="np-btn np-btn--ghost np-btn--sm">Login</a>
+                <a href="/register.html" class="np-btn np-btn--primary np-btn--sm">Get Started</a>
+            </div>
+
+            <button
+                type="button"
+                id="mobileMenuToggle"
+                class="np-menu-toggle"
+                aria-expanded="false"
+                aria-controls="mobileDrawer"
+                aria-label="Open navigation menu"
+            >
+                <i class="fas fa-bars" aria-hidden="true"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Accessible Mobile Navigation Drawer -->
+    <div id="mobileDrawer" class="np-mobile-drawer" aria-hidden="true">
+        <div class="np-mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="Mobile navigation">
+            <nav class="np-mobile-nav" aria-label="Mobile navigation links">
+                <a href="#home" class="np-mobile-nav__link is-active">Home <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+                <a href="#services" class="np-mobile-nav__link">Services <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+                <a href="#how-it-works" class="np-mobile-nav__link">How It Works <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+                <a href="#benefits" class="np-mobile-nav__link">Benefits <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+                <a href="#faqs" class="np-mobile-nav__link">FAQs <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+                <a href="#contact" class="np-mobile-nav__link">Contact <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+            </nav>
+            <div class="np-mobile-drawer__actions">
+                <a href="/register.html" class="np-btn np-btn--primary np-btn--block">Get Started / Create Account</a>
+                <a href="/login.html" class="np-btn np-btn--secondary np-btn--block">Login</a>
+            </div>
+        </div>
+    </div>
+
+    <main id="mainContent">
+        <!-- Hero Section -->
+        <section id="home" class="np-hero">
+            <div class="np-container np-hero__grid">
+                <div class="np-hero__copy">
+                    <div class="np-hero__badge">
+                        <span class="np-hero__badge-dot" aria-hidden="true"></span>
+                        <span>Everyday Digital Payments Platform</span>
+                    </div>
+                    <h1 class="np-hero__title">Payments Made <span>Simple.</span></h1>
+                    <p class="np-hero__desc">
+                        Your convenient platform for airtime, data, electricity, cable TV subscriptions and other essential digital services. Enjoy a simpler way to manage everyday payments.
+                    </p>
+                    <div class="np-hero__actions">
+                        <a href="/register.html" class="np-btn np-btn--green np-btn--lg">
+                            Get Started <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                        <a href="#services" class="np-btn np-btn--outline-light np-btn--lg">
+                            Explore Services
+                        </a>
+                    </div>
+                    <div class="np-hero__services-strip" aria-label="Supported service categories">
+                        <span><i class="fas fa-circle-check" aria-hidden="true"></i> Airtime</span>
+                        <span><i class="fas fa-circle-check" aria-hidden="true"></i> Mobile Data</span>
+                        <span><i class="fas fa-circle-check" aria-hidden="true"></i> Electricity</span>
+                        <span><i class="fas fa-circle-check" aria-hidden="true"></i> Cable TV</span>
+                        <span><i class="fas fa-circle-check" aria-hidden="true"></i> Exam Pins</span>
+                    </div>
+                </div>
+
+                <!-- Illustrative Product Interface Presentation (No fabricated metrics) -->
+                <div class="np-hero__visual" aria-hidden="true">
+                    <div class="np-preview-card">
+                        <div class="np-preview-card__bar">
+                            <span class="np-preview-card__brand">
+                                <img src="assets/images/naterpay-mark.png" alt="" width="22" height="22">
+                                <span>NATERPAY Dashboard</span>
+                            </span>
+                            <span class="np-preview-card__tag">Interface preview</span>
+                        </div>
+                        <div class="np-preview-card__body">
+                            <div class="np-preview-card__heading">
+                                <h2>Essential Services</h2>
+                                <span>One platform</span>
+                            </div>
+                            <div class="np-preview-grid">
+                                <div class="np-preview-tile">
+                                    <div class="np-preview-tile__icon"><i class="fas fa-mobile-screen-button"></i></div>
+                                    <div class="np-preview-tile__text">
+                                        <div class="np-preview-tile__title">Airtime</div>
+                                        <div class="np-preview-tile__sub">Mobile recharge</div>
+                                    </div>
+                                </div>
+                                <div class="np-preview-tile np-preview-tile--green">
+                                    <div class="np-preview-tile__icon"><i class="fas fa-wifi"></i></div>
+                                    <div class="np-preview-tile__text">
+                                        <div class="np-preview-tile__title">Mobile Data</div>
+                                        <div class="np-preview-tile__sub">Data subscriptions</div>
+                                    </div>
+                                </div>
+                                <div class="np-preview-tile np-preview-tile--green">
+                                    <div class="np-preview-tile__icon"><i class="fas fa-bolt"></i></div>
+                                    <div class="np-preview-tile__text">
+                                        <div class="np-preview-tile__title">Electricity</div>
+                                        <div class="np-preview-tile__sub">Utility bill payments</div>
+                                    </div>
+                                </div>
+                                <div class="np-preview-tile">
+                                    <div class="np-preview-tile__icon"><i class="fas fa-tv"></i></div>
+                                    <div class="np-preview-tile__text">
+                                        <div class="np-preview-tile__title">Cable TV</div>
+                                        <div class="np-preview-tile__sub">TV subscriptions</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="np-preview-status">
+                                <div class="np-preview-status__icon"><i class="fas fa-graduation-cap"></i></div>
+                                <div class="np-preview-status__content">
+                                    <div class="np-preview-status__title">Exam Pins &amp; Educational Services</div>
+                                    <div class="np-preview-status__desc">Access services and review each transaction status from your account dashboard.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="np-section">
+            <div class="np-container">
+                <div class="np-section-header reveal">
+                    <span class="np-eyebrow"><i class="fas fa-layer-group" aria-hidden="true"></i> Supported Services</span>
+                    <h2 class="np-section-title">Essential digital services in one place</h2>
+                    <p class="np-section-lead">
+                        Manage everyday telecom, utility, entertainment and educational payments through a straightforward account dashboard.
+                    </p>
+                </div>
+
+                <div class="np-services-grid">
+                    <article id="service-airtime" class="np-service-card reveal">
+                        <div class="np-icon-box"><i class="fas fa-mobile-screen-button" aria-hidden="true"></i></div>
+                        <h3 class="np-service-card__title">Airtime Recharge</h3>
+                        <p class="np-service-card__desc">
+                            Top up supported mobile numbers quickly with clear confirmation details inside your account.
+                        </p>
+                    </article>
+
+                    <article id="service-data" class="np-service-card reveal">
+                        <div class="np-icon-box np-icon-box--green"><i class="fas fa-wifi" aria-hidden="true"></i></div>
+                        <h3 class="np-service-card__title">Mobile Data Subscriptions</h3>
+                        <p class="np-service-card__desc">
+                            Purchase mobile data plans for supported networks directly from your NATERPAY dashboard.
+                        </p>
+                    </article>
+
+                    <article id="service-electricity" class="np-service-card reveal">
+                        <div class="np-icon-box"><i class="fas fa-bolt" aria-hidden="true"></i></div>
+                        <h3 class="np-service-card__title">Electricity Bill Payments</h3>
+                        <p class="np-service-card__desc">
+                            Pay supported electricity bills conveniently and track your transaction status after each payment.
+                        </p>
+                    </article>
+
+                    <article id="service-cable" class="np-service-card reveal">
+                        <div class="np-icon-box np-icon-box--green"><i class="fas fa-tv" aria-hidden="true"></i></div>
+                        <h3 class="np-service-card__title">Cable TV Subscriptions</h3>
+                        <p class="np-service-card__desc">
+                            Renew supported cable TV packages without leaving the platform you use for other everyday bills.
+                        </p>
+                    </article>
+
+                    <article id="service-exams" class="np-service-card reveal">
+                        <div class="np-icon-box"><i class="fas fa-graduation-cap" aria-hidden="true"></i></div>
+                        <h3 class="np-service-card__title">Examination Pins &amp; Educational Services</h3>
+                        <p class="np-service-card__desc">
+                            Access supported examination pins and educational payment services whenever they are needed.
+                        </p>
+                    </article>
+
+                    <article id="service-other" class="np-service-card reveal">
+                        <div class="np-icon-box np-icon-box--green"><i class="fas fa-table-cells-large" aria-hidden="true"></i></div>
+                        <h3 class="np-service-card__title">Other Digital Payment Services</h3>
+                        <p class="np-service-card__desc">
+                            Explore additional available digital payment options directly inside your verified dashboard.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Why Choose NATERPAY -->
+        <section id="benefits" class="np-section np-section--surface">
+            <div class="np-container">
+                <div class="np-section-header reveal">
+                    <span class="np-eyebrow"><i class="fas fa-star" aria-hidden="true"></i> Platform Benefits</span>
+                    <h2 class="np-section-title">Why choose NATERPAY?</h2>
+                    <p class="np-section-lead">
+                        Built around practical everyday usability, transparent transaction status and accessible support.
+                    </p>
+                </div>
+
+                <div class="np-benefits-grid">
+                    <div class="np-benefit-card reveal">
+                        <div class="np-benefit-card__icon"><i class="fas fa-clock" aria-hidden="true"></i></div>
+                        <div class="np-benefit-card__content">
+                            <h3 class="np-benefit-card__title">Convenient Digital Payments</h3>
+                            <p class="np-benefit-card__desc">Handle essential recharges and bill payments online from your phone, tablet or computer.</p>
+                        </div>
+                    </div>
+
+                    <div class="np-benefit-card reveal">
+                        <div class="np-benefit-card__icon"><i class="fas fa-compass" aria-hidden="true"></i></div>
+                        <div class="np-benefit-card__content">
+                            <h3 class="np-benefit-card__title">Simple &amp; Accessible Interface</h3>
+                            <p class="np-benefit-card__desc">Clean layouts and clear steps designed to work smoothly across small and large screens.</p>
+                        </div>
+                    </div>
+
+                    <div class="np-benefit-card reveal">
+                        <div class="np-benefit-card__icon"><i class="fas fa-layer-group" aria-hidden="true"></i></div>
+                        <div class="np-benefit-card__content">
+                            <h3 class="np-benefit-card__title">Multiple Services, One Account</h3>
+                            <p class="np-benefit-card__desc">Access airtime, mobile data, electricity, cable TV and exam pins under a single login.</p>
+                        </div>
+                    </div>
+
+                    <div class="np-benefit-card reveal">
+                        <div class="np-benefit-card__icon"><i class="fas fa-receipt" aria-hidden="true"></i></div>
+                        <div class="np-benefit-card__content">
+                            <h3 class="np-benefit-card__title">Clear Transaction Information</h3>
+                            <p class="np-benefit-card__desc">View payment details and check the status of your transactions directly inside your account.</p>
+                        </div>
+                    </div>
+
+                    <div class="np-benefit-card reveal">
+                        <div class="np-benefit-card__icon"><i class="fas fa-tag" aria-hidden="true"></i></div>
+                        <div class="np-benefit-card__content">
+                            <h3 class="np-benefit-card__title">User-Level Discounts</h3>
+                            <p class="np-benefit-card__desc">Eligible users can access redeemable discounts tied to their platform level.</p>
+                        </div>
+                    </div>
+
+                    <div class="np-benefit-card reveal">
+                        <div class="np-benefit-card__icon"><i class="fas fa-headset" aria-hidden="true"></i></div>
+                        <div class="np-benefit-card__content">
+                            <h3 class="np-benefit-card__title">Customer Support</h3>
+                            <p class="np-benefit-card__desc">Reach out directly via WhatsApp or email whenever you need assistance with your account.</p>
+                        </div>
+                    </div>
+
+                    <div class="np-benefit-card np-benefit-card--wide reveal">
+                        <div class="np-benefit-card__icon"><i class="fas fa-shield-halved" aria-hidden="true"></i></div>
+                        <div class="np-benefit-card__content">
+                            <h3 class="np-benefit-card__title">Security-Conscious Transaction Processes</h3>
+                            <p class="np-benefit-card__desc">Email OTP verification, strong password requirements, verified password recovery tokens and authenticated dashboard sessions help protect access to your NATERPAY account.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- User-Level Discounts -->
+        <section id="discounts" class="np-section">
+            <div class="np-container">
+                <div class="np-discount-panel reveal">
+                    <div>
+                        <span class="np-eyebrow"><i class="fas fa-tags" aria-hidden="true"></i> Account Pricing Feature</span>
+                        <h2 class="np-section-title">User-Level Discounts</h2>
+                        <p class="np-section-lead">
+                            NATERPAY allows eligible users to receive redeemable discounts based on their platform level. As your account level qualifies, applicable discount options are made available directly within your account.
+                        </p>
+
+                        <div class="np-discount-callout" role="note">
+                            <i class="fas fa-circle-info" aria-hidden="true"></i>
+                            <div>
+                                <strong>Important distinction:</strong> These are <strong>redeemable discounts</strong>, not cashback. Check your signed-in dashboard for the exact terms and available discount eligibility tied to your current account level.
+                            </div>
+                        </div>
+
+                        <a href="/register.html" class="np-btn np-btn--primary">
+                            Create an Account <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </div>
+
+                    <div class="np-discount-flow" aria-label="How user-level discount eligibility works">
+                        <div class="np-discount-step">
+                            <div class="np-discount-step__badge">1</div>
+                            <div>
+                                <h3>Register &amp; Verify Your Account</h3>
+                                <p>Create your NATERPAY account and complete 6-digit email OTP verification.</p>
+                            </div>
+                        </div>
+                        <div class="np-discount-step">
+                            <div class="np-discount-step__badge">2</div>
+                            <div>
+                                <h3>Check Your Platform Level</h3>
+                                <p>View your active account level and eligibility status inside your dashboard.</p>
+                            </div>
+                        </div>
+                        <div class="np-discount-step np-discount-step--accent">
+                            <div class="np-discount-step__badge">3</div>
+                            <div>
+                                <h3>Redeem Available Discounts</h3>
+                                <p>Apply eligible redeemable discounts directly where supported—not issued as cashback.</p>
+                            </div>
+                        </div>
+                        <p class="np-discount-note">
+                            Exact discount eligibility and applicable rates are displayed inside the platform for active accounts.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How NATERPAY Works -->
+        <section id="how-it-works" class="np-section np-section--surface">
+            <div class="np-container">
+                <div class="np-section-header reveal">
+                    <span class="np-eyebrow"><i class="fas fa-route" aria-hidden="true"></i> Simple Process</span>
+                    <h2 class="np-section-title">How NATERPAY works</h2>
+                    <p class="np-section-lead">
+                        Three straightforward steps from account setup to viewing your transaction status.
+                    </p>
+                </div>
+
+                <div class="np-steps-grid">
+                    <article class="np-step-card reveal">
+                        <div class="np-step-card__top">
+                            <span class="np-step-card__num">1</span>
+                            <i class="fas fa-user-plus np-step-card__icon" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="np-step-card__title">Create an account</h3>
+                        <p class="np-step-card__desc">
+                            Sign up on the registration page with your basic details, set a strong password and verify your email using the 6-digit OTP code.
+                        </p>
+                    </article>
+
+                    <article class="np-step-card reveal">
+                        <div class="np-step-card__top">
+                            <span class="np-step-card__num">2</span>
+                            <i class="fas fa-hand-pointer np-step-card__icon" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="np-step-card__title">Access the service you need</h3>
+                        <p class="np-step-card__desc">
+                            Log in to your dashboard and choose airtime, mobile data, electricity, cable TV, examination pins or another supported service.
+                        </p>
+                    </article>
+
+                    <article class="np-step-card reveal">
+                        <div class="np-step-card__top">
+                            <span class="np-step-card__num">3</span>
+                            <i class="fas fa-circle-check np-step-card__icon" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="np-step-card__title">Complete your transaction</h3>
+                        <p class="np-step-card__desc">
+                            Submit your payment details and view the transaction status clearly inside your NATERPAY account.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Security and Reliability -->
+        <section id="security" class="np-section np-section--navy">
+            <div class="np-container">
+                <div class="np-section-header reveal">
+                    <span class="np-eyebrow np-eyebrow--on-dark"><i class="fas fa-lock" aria-hidden="true"></i> Account Protection</span>
+                    <h2 class="np-section-title">Security and reliability</h2>
+                    <p class="np-section-lead">
+                        NATERPAY applies practical account verification and session controls to support safer access to your everyday payment services.
+                    </p>
+                </div>
+
+                <div class="np-security-grid">
+                    <article class="np-security-card reveal">
+                        <div class="np-icon-box np-icon-box--on-dark"><i class="fas fa-envelope-circle-check" aria-hidden="true"></i></div>
+                        <h3 class="np-security-card__title">Email OTP Verification</h3>
+                        <p class="np-security-card__desc">
+                            New accounts and unverified sign-ins require a 6-digit one-time verification code sent to your registered email before dashboard access is granted.
+                        </p>
+                    </article>
+
+                    <article class="np-security-card reveal">
+                        <div class="np-icon-box np-icon-box--on-dark"><i class="fas fa-key" aria-hidden="true"></i></div>
+                        <h3 class="np-security-card__title">Strong Password Requirements</h3>
+                        <p class="np-security-card__desc">
+                            Account registration enforces 8 to 16 character passwords combining uppercase letters, lowercase letters, numbers and special symbols.
+                        </p>
+                    </article>
+
+                    <article class="np-security-card reveal">
+                        <div class="np-icon-box np-icon-box--on-dark"><i class="fas fa-rotate" aria-hidden="true"></i></div>
+                        <h3 class="np-security-card__title">Token-Based Password Recovery</h3>
+                        <p class="np-security-card__desc">
+                            Password resets require a 6-digit recovery token dispatched to your registered account email before a new password can be saved.
+                        </p>
+                    </article>
+
+                    <article class="np-security-card reveal">
+                        <div class="np-icon-box np-icon-box--on-dark"><i class="fas fa-user-shield" aria-hidden="true"></i></div>
+                        <h3 class="np-security-card__title">Authenticated Dashboard Sessions</h3>
+                        <p class="np-security-card__desc">
+                            Dashboard access is separated from the public homepage and protected by session tokens issued after successful credential verification.
+                        </p>
+                    </article>
+
+                    <article class="np-security-card reveal">
+                        <div class="np-icon-box np-icon-box--on-dark"><i class="fas fa-file-signature" aria-hidden="true"></i></div>
+                        <h3 class="np-security-card__title">Explicit Policy Consent</h3>
+                        <p class="np-security-card__desc">
+                            Registration asks users to review and accept platform terms and privacy policies before provisioning a new account.
+                        </p>
+                    </article>
+
+                    <article class="np-security-card reveal">
+                        <div class="np-icon-box np-icon-box--on-dark"><i class="fas fa-life-ring" aria-hidden="true"></i></div>
+                        <h3 class="np-security-card__title">Direct Support Escalation</h3>
+                        <p class="np-security-card__desc">
+                            If you ever notice an account issue or need clarification on a transaction, our support contacts are easy to reach via WhatsApp and email.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic CMS Announcements & Updates (Hidden automatically if no slides exist) -->
+        <section id="updates" class="np-section np-updates-section" hidden>
+            <div class="np-container">
+                <div class="np-section-header">
+                    <span class="np-eyebrow"><i class="fas fa-bullhorn" aria-hidden="true"></i> Platform Updates</span>
+                    <h2 class="np-section-title">Announcements &amp; updates</h2>
+                </div>
+
+                <div class="np-slide-shell">
+                    <div id="slideHeader" class="np-slide-header" hidden>
+                        <h3 id="slideTitle"></h3>
+                        <p id="slideCaption"></p>
+                    </div>
+                    <div id="slidesViewport" class="np-slide-viewport" aria-live="polite"></div>
+                    <div id="slideFooter" class="np-slide-footer" hidden>
+                        <a id="slideActionBtn" href="#" class="np-btn np-btn--primary np-btn--sm" hidden></a>
+                        <div id="slideDots" class="np-slide-dots" hidden></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Frequently Asked Questions -->
+        <section id="faqs" class="np-section">
+            <div class="np-container">
+                <div class="np-section-header reveal">
+                    <span class="np-eyebrow"><i class="fas fa-circle-question" aria-hidden="true"></i> Common Questions</span>
+                    <h2 class="np-section-title">Frequently asked questions</h2>
+                    <p class="np-section-lead">
+                        Clear answers to help you get started with NATERPAY.
+                    </p>
+                </div>
+
+                <div class="np-faq-list">
+                    <div class="np-faq-item reveal">
+                        <button type="button" class="np-faq-trigger" aria-expanded="false" aria-controls="faq-1">
+                            <span>What does NATERPAY offer?</span>
+                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <div id="faq-1" class="np-faq-panel" role="region">
+                            <div class="np-faq-panel__inner">
+                                <p class="np-faq-answer">
+                                    NATERPAY is a digital services platform for airtime recharge, mobile data subscriptions, electricity bill payments, cable TV subscriptions, examination pins and other supported digital payment services.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="np-faq-item reveal">
+                        <button type="button" class="np-faq-trigger" aria-expanded="false" aria-controls="faq-2">
+                            <span>How do I create an account?</span>
+                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <div id="faq-2" class="np-faq-panel" role="region">
+                            <div class="np-faq-panel__inner">
+                                <p class="np-faq-answer">
+                                    Click Get Started to open the registration page, enter your full name, email address, phone number and a strong password, accept the Terms &amp; Privacy Policy, and complete verification using the 6-digit OTP code sent to your email.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="np-faq-item reveal">
+                        <button type="button" class="np-faq-trigger" aria-expanded="false" aria-controls="faq-3">
+                            <span>How do I purchase airtime and data?</span>
+                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <div id="faq-3" class="np-faq-panel" role="region">
+                            <div class="np-faq-panel__inner">
+                                <p class="np-faq-answer">
+                                    Sign in to your NATERPAY dashboard, select Airtime or Mobile Data, choose your supported network and plan or amount, confirm the recipient details and submit the transaction to see its status.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="np-faq-item reveal">
+                        <button type="button" class="np-faq-trigger" aria-expanded="false" aria-controls="faq-4">
+                            <span>How do I pay electricity bills?</span>
+                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <div id="faq-4" class="np-faq-panel" role="region">
+                            <div class="np-faq-panel__inner">
+                                <p class="np-faq-answer">
+                                    After logging in, open the Electricity service section inside your dashboard, select your supported electricity option, provide the required meter details and amount, and confirm your payment to view the transaction status.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="np-faq-item reveal">
+                        <button type="button" class="np-faq-trigger" aria-expanded="false" aria-controls="faq-5">
+                            <span>How do I subscribe to cable TV?</span>
+                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <div id="faq-5" class="np-faq-panel" role="region">
+                            <div class="np-faq-panel__inner">
+                                <p class="np-faq-answer">
+                                    Sign in to your dashboard, select Cable TV, choose a supported package, enter your decoder or smartcard details, review the information carefully and complete the subscription.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="np-faq-item reveal">
+                        <button type="button" class="np-faq-trigger" aria-expanded="false" aria-controls="faq-6">
+                            <span>How do user-level discounts work?</span>
+                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <div id="faq-6" class="np-faq-panel" role="region">
+                            <div class="np-faq-panel__inner">
+                                <p class="np-faq-answer">
+                                    Eligible users can receive redeemable discounts based on their platform level. These are redeemable discounts rather than cashback. Exact discount eligibility and applicable values are displayed inside your dashboard for your current level.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="np-faq-item reveal">
+                        <button type="button" class="np-faq-trigger" aria-expanded="false" aria-controls="faq-7">
+                            <span>How can I get customer support?</span>
+                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <div id="faq-7" class="np-faq-panel" role="region">
+                            <div class="np-faq-panel__inner">
+                                <p class="np-faq-answer">
+                                    You can contact NATERPAY customer support directly on WhatsApp at +234 816 097 9620 or send an email to nmbashau@gmail.com using the links in the Contact section below.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact & Support + Final CTA -->
+        <section id="contact" class="np-section np-section--surface">
+            <div class="np-container">
+                <div class="np-section-header reveal">
+                    <span class="np-eyebrow"><i class="fas fa-headset" aria-hidden="true"></i> Support Channels</span>
+                    <h2 class="np-section-title">Contact and support</h2>
+                    <p class="np-section-lead">
+                        Need help getting started or have a question about your account? Reach out through our verified support channels.
+                    </p>
+                </div>
+
+                <div class="np-contact-grid">
+                    <article class="np-contact-card reveal">
+                        <div class="np-icon-box np-icon-box--green"><i class="fab fa-whatsapp" aria-hidden="true"></i></div>
+                        <h3 class="np-contact-card__title">WhatsApp Support</h3>
+                        <p class="np-contact-card__value">+234 816 097 9620</p>
+                        <p class="np-contact-card__desc">Chat directly with customer care for account assistance and general inquiries.</p>
+                        <a href="https://wa.me/2348160979620" target="_blank" rel="noopener noreferrer" class="np-btn np-btn--green np-btn--sm">
+                            Chat on WhatsApp <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                        </a>
+                    </article>
+
+                    <article class="np-contact-card reveal">
+                        <div class="np-icon-box"><i class="fas fa-envelope" aria-hidden="true"></i></div>
+                        <h3 class="np-contact-card__title">Email Support</h3>
+                        <p class="np-contact-card__value">nmbashau@gmail.com</p>
+                        <p class="np-contact-card__desc">Send us an email with your question or account details so our team can respond.</p>
+                        <a href="mailto:nmbashau@gmail.com" class="np-btn np-btn--primary np-btn--sm">
+                            Send an Email <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                        </a>
+                    </article>
+                </div>
+
+                <div class="np-cta-band reveal">
+                    <div class="np-cta-band__copy">
+                        <h2>Ready to simplify your everyday payments?</h2>
+                        <p>Create your account to access airtime, data, electricity, cable TV and supported educational services in one place.</p>
+                    </div>
+                    <div class="np-cta-band__actions">
+                        <a href="/register.html" class="np-btn np-btn--green np-btn--lg">Create Account</a>
+                        <a href="/login.html" class="np-btn np-btn--outline-light np-btn--lg">Login</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="np-footer">
+        <div class="np-container">
+            <div class="np-footer__grid">
+                <div class="np-footer__col--brand">
+                    <a href="#home" class="np-brand np-brand--light" aria-label="NATERPAY Home">
+                        <img
+                            src="assets/images/naterpay-mark.png"
+                            alt="NATERPAY logo"
+                            class="np-brand__mark np-brand__mark--footer"
+                            width="40"
+                            height="40"
+                            onerror="this.onerror=null;this.src='logopay.jpg.jpg';"
+                        >
+                        <span data-brand-text class="np-brand__text">NATER<span class="brand-accent">PAY</span></span>
+                    </a>
+                    <p class="np-footer__desc">
+                        Payments Made Simple. A convenient platform for airtime, mobile data, electricity bills, cable TV subscriptions, examination pins and other essential digital services.
+                    </p>
+                    <div class="np-socials" aria-label="NATERPAY social links">
+                        <a href="https://facebook.com/natergracecode" target="_blank" rel="noopener noreferrer" class="np-social-link" aria-label="Facebook">
+                            <i class="fab fa-facebook-f" aria-hidden="true"></i>
+                        </a>
+                        <a href="https://instagram.com/natergracecode" target="_blank" rel="noopener noreferrer" class="np-social-link" aria-label="Instagram">
+                            <i class="fab fa-instagram" aria-hidden="true"></i>
+                        </a>
+                        <a href="https://tiktok.com/@natergracecode" target="_blank" rel="noopener noreferrer" class="np-social-link" aria-label="TikTok">
+                            <i class="fab fa-tiktok" aria-hidden="true"></i>
+                        </a>
+                        <a href="https://youtube.com/@natergracecode" target="_blank" rel="noopener noreferrer" class="np-social-link" aria-label="YouTube">
+                            <i class="fab fa-youtube" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="np-footer__heading">Navigation</h3>
+                    <ul class="np-footer__list">
+                        <li><a href="#home" class="np-footer__link">Home</a></li>
+                        <li><a href="#how-it-works" class="np-footer__link">How It Works</a></li>
+                        <li><a href="#benefits" class="np-footer__link">Benefits</a></li>
+                        <li><a href="#discounts" class="np-footer__link">User-Level Discounts</a></li>
+                        <li><a href="#faqs" class="np-footer__link">FAQs</a></li>
+                        <li><a href="/login.html" class="np-footer__link">Login</a></li>
+                        <li><a href="/register.html" class="np-footer__link">Create Account</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="np-footer__heading">Services</h3>
+                    <ul class="np-footer__list">
+                        <li><a href="#service-airtime" class="np-footer__link">Airtime Recharge</a></li>
+                        <li><a href="#service-data" class="np-footer__link">Mobile Data</a></li>
+                        <li><a href="#service-electricity" class="np-footer__link">Electricity Bills</a></li>
+                        <li><a href="#service-cable" class="np-footer__link">Cable TV Subscriptions</a></li>
+                        <li><a href="#service-exams" class="np-footer__link">Examination Pins</a></li>
+                        <li><a href="#service-other" class="np-footer__link">Digital Services</a></li>
+                    </ul>
+                </div>
+
+                <div class="np-footer__col--contact">
+                    <h3 class="np-footer__heading">Contact &amp; Legal</h3>
+                    <ul class="np-footer__list">
+                        <li>
+                            <a href="https://wa.me/2348160979620" target="_blank" rel="noopener noreferrer" class="np-footer__link">
+                                <i class="fab fa-whatsapp" aria-hidden="true"></i> +234 816 097 9620
+                            </a>
+                        </li>
+                        <li>
+                            <a href="mailto:nmbashau@gmail.com" class="np-footer__link">
+                                <i class="fas fa-envelope" aria-hidden="true"></i> nmbashau@gmail.com
+                            </a>
+                        </li>
+                        <li>
+                            <a href="policy.html" class="np-footer__link">
+                                <i class="fas fa-file-lines" aria-hidden="true"></i> Terms &amp; Privacy Policy
+                            </a>
+                        </li>
+                        <li>
+                            <a href="founder.html" class="np-footer__link">
+                                <i class="fas fa-circle-info" aria-hidden="true"></i> Platform &amp; Founder
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="np-footer__bottom">
+                <p>&copy; 2027 NATERPAY. All rights reserved.</p>
+                <div class="np-footer__legal">
+                    <a href="policy.html" class="np-footer__link">Terms &amp; Privacy Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/navigation.js" defer></script>
+    <script src="assets/js/home.js" defer></script>
+</body>
+</html>

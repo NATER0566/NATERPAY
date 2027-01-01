@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="dynamicTitle">Login | NATERPAY</title>
+    <meta name="description" content="Sign in to your NATERPAY account to manage airtime, mobile data, electricity, cable TV and exam pin payments.">
+    <meta name="theme-color" content="#082B61">
+
+    <!-- Existing OneSignal integration preserved outside homepage scope for post-login user linking -->
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function(OneSignal) {
+            await OneSignal.init({
+                appId: "48a27a07-6534-4f69-a80b-f195e4c1a2fc"
+            });
+        });
+    </script>
+
+    <link rel="icon" type="image/png" href="assets/images/naterpay-favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <link rel="stylesheet" href="assets/css/global.css">
+    <link rel="stylesheet" href="assets/css/auth.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body class="np-auth-page" data-page="login">
+    <header class="np-auth-topbar">
+        <div class="np-container np-auth-topbar__inner">
+            <a href="/index.html" class="np-brand" aria-label="Back to NATERPAY homepage">
+                <img
+                    id="adminLogo"
+                    data-brand-logo
+                    src="assets/images/naterpay-mark.png"
+                    alt="NATERPAY logo"
+                    class="np-brand__mark"
+                    width="36"
+                    height="36"
+                    onerror="this.onerror=null;this.src='logopay.jpg.jpg';"
+                >
+                <span id="siteBranding" data-brand-text class="np-brand__text">NATER<span class="brand-accent">PAY</span></span>
+            </a>
+            <a href="/index.html" class="np-btn np-btn--secondary np-btn--sm">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Home
+            </a>
+        </div>
+    </header>
+
+    <main class="np-auth-main">
+        <div class="np-container" style="display:flex;justify-content:center;">
+            <div class="np-auth-shell">
+                <!-- Left Brand Summary -->
+                <aside class="np-auth-aside">
+                    <div class="np-auth-aside__content">
+                        <span class="np-eyebrow np-eyebrow--on-dark">NATERPAY Account</span>
+                        <h2>Payments Made Simple.</h2>
+                        <p>Sign in to access your everyday digital services and check your transaction status from one dashboard.</p>
+                        <ul class="np-auth-points">
+                            <li><i class="fas fa-circle-check" aria-hidden="true"></i> Airtime, mobile data, electricity, cable TV &amp; exam pins</li>
+                            <li><i class="fas fa-circle-check" aria-hidden="true"></i> Clear transaction status inside your dashboard</li>
+                            <li><i class="fas fa-circle-check" aria-hidden="true"></i> Email OTP verification for account protection</li>
+                        </ul>
+                    </div>
+                    <div class="np-auth-aside__support">
+                        <span>Need help signing in?</span>
+                        <a href="https://wa.me/2348160979620" target="_blank" rel="noopener noreferrer">
+                            <i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp Support
+                        </a>
+                        <a href="mailto:nmbashau@gmail.com">
+                            <i class="fas fa-envelope" aria-hidden="true"></i> nmbashau@gmail.com
+                        </a>
+                    </div>
+                </aside>
+
+                <!-- Right Form Area -->
+                <section class="np-auth-card" aria-labelledby="loginHeading">
+                    <div class="np-auth-card__header">
+                        <h1 id="loginHeading">Welcome back</h1>
+                        <p>Sign in with your registered email address and password.</p>
+                    </div>
+
+                    <div id="authAlert" class="np-alert" role="alert" aria-live="polite" hidden></div>
+
+                    <!-- Login Form -->
+                    <form id="loginForm" class="np-form" novalidate>
+                        <div class="np-field">
+                            <label class="np-field__label" for="loginEmail">Email Address</label>
+                            <input
+                                type="email"
+                                id="loginEmail"
+                                class="np-input"
+                                placeholder="name@example.com"
+                                autocomplete="username"
+                                required
+                            >
+                        </div>
+
+                        <div class="np-field">
+                            <label class="np-field__label" for="loginPass">Password</label>
+                            <div class="np-input-wrap">
+                                <input
+                                    type="password"
+                                    id="loginPass"
+                                    class="np-input np-input--has-toggle"
+                                    placeholder="Enter your password"
+                                    autocomplete="current-password"
+                                    required
+                                >
+                                <button
+                                    type="button"
+                                    class="np-toggle-pass"
+                                    data-toggle-password="loginPass"
+                                    aria-label="Show password"
+                                    aria-pressed="false"
+                                >
+                                    <i class="fas fa-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="np-form-meta">
+                            <a href="/forgot-password.html" class="np-text-link">Forgot password?</a>
+                        </div>
+
+                        <button type="submit" id="btnLoginButton" class="np-btn np-btn--primary np-btn--lg np-btn--block">
+                            Sign In
+                        </button>
+                    </form>
+
+                    <!-- Inline OTP Verification Panel (shown if requiresVerification is true) -->
+                    <div id="otpPanel" class="np-otp-panel" hidden>
+                        <p id="otpNoteText" class="np-otp-panel__note">
+                            Enter the 6-digit verification code sent to your email address.
+                        </p>
+                        <form id="otpForm" class="np-form" novalidate>
+                            <div class="np-field">
+                                <label class="np-field__label" for="otpCode">6-Digit Verification Code</label>
+                                <input
+                                    type="text"
+                                    id="otpCode"
+                                    class="np-input np-input--otp"
+                                    inputmode="numeric"
+                                    autocomplete="one-time-code"
+                                    maxlength="6"
+                                    placeholder="000000"
+                                    required
+                                >
+                            </div>
+                            <div class="np-otp-actions">
+                                <button type="submit" id="btnVerifyOtp" class="np-btn np-btn--green np-btn--lg np-btn--block">
+                                    Verify Account
+                                </button>
+                                <button type="button" id="btnOtpCancel" class="np-btn np-btn--secondary np-btn--block">
+                                    Back to Login
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <p class="np-auth-switch">
+                        Don&rsquo;t have an account? <a href="/register.html" class="np-text-link">Create an account</a>
+                    </p>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="np-auth-footer">
+        <div class="np-container np-auth-footer__inner">
+            <span>&copy; 2027 NATERPAY. All rights reserved.</span>
+            <a href="policy.html">Terms &amp; Privacy Policy</a>
+        </div>
+    </footer>
+
+    <script src="assets/js/navigation.js" defer></script>
+    <script src="assets/js/auth.js" defer></script>
+</body>
+</html>
