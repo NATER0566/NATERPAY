@@ -1,11 +1,16 @@
-
 {
   "name": "nater-pay",
   "version": "3.0.0",
   "private": true,
+  "type": "commonjs",
   "description": "NATERPAY Enterprise Fintech Services Platform",
   "main": "server.js",
-  
+  "scripts": {
+    "start": "node server.js",
+    "start:trace": "node --trace-warnings server.js",
+    "dev": "nodemon server.js",
+    "check": "node --check server.js"
+  },
   "keywords": [
     "naterpay",
     "fintech",
